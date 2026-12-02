@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>BrewLogic — Barista Bot Espresso Controller</title>
+<style>
+:root{
+  --bg:#09090b; --panel:#101013; --panel2:#18181b; --panel3:#27272a;
+  --line:#27272a; --line2:#1f1f23;
+  --text:#f4f4f5; --muted:#a1a1aa; --dim:#71717a; --faint:#52525b;
+  --emerald:#10b981; --emerald2:#34d399; --amber:#f59e0b; --amber2:#fbbf24;
+  --rose:#fb7185; --rose2:#f43f5e; --blue:#60a5fa; --cyan:#22d3ee; --purple:#c084fc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.hidden{display:none!important}
+.wrap{max-width:80rem;margin:0 auto;padding:1rem}
+@media(min-width:768px){.wrap{padding:1.5rem}}
+.card{background:#0c0c0e;border:1px solid var(--line2);border-radius:1.5rem;padding:1.25rem;box-shadow:0 20px 40px rgba(0,0,0,.45)}
+.card h2{margin:0;font-size:1.05rem}
+.sub{font-size:.75rem;color:var(--dim)}
+.divider{border-top:1px solid var(--line2)}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:.9rem;padding:.6rem .9rem;font-size:.8rem;font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-emerald{background:var(--emerald);border-color:var(--emerald);color:#09090b}
+.btn-emerald:hover{background:var(--emerald2)}
+.btn-blue{background:#3b82f6;border-color:#3b82f6;color:#09090b}
+.btn-amber{background:var(--amber);border-color:var(--amber);color:#09090b}
+.pill{font-size:.62rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:.25rem .55rem;border-radius:999px;border:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+@media(max-width:560px){.grid3{grid-template-columns:1fr 1fr}}
+input[type=range]{width:100%;accent-color:var(--emerald);height:.4rem}
+input[type=text],input[type=email],select,textarea{background:#09090b;border:1px solid #2e2e33;border-radius:.75rem;color:#e4e4e7;padding:.65rem .8rem;font-size:.8rem;width:100%}
+input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgba(16,185,129,.6)}
+/* layout */
+.main-grid{display:grid;grid-template-columns:1fr;gap:1.5rem}
+@media(min-width:1024px){.main-grid{grid-template-columns:4fr 8fr}}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.25rem;background:rgba(24,24,27,.6);border:1px solid var(--line2);border-radius:1rem;padding:.25rem}
+.tabs button{border:0;background:transparent;color:var(--dim);border-radius:.75rem;padding:.55rem .25rem;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:.35rem;min-height:2.5rem}
+.tabs button.active{background:#27272a;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.preset{ text-align:left;padding:.7rem;border-radius:.8rem;border:1px solid #27272a;background:rgba(24,24,27,.5);color:#a1a1aa}
+.preset.active{background:rgba(6,40,28,.5);border-color:rgba(16,185,129,.8);color:#d1fae5}
+.beanbtn{text-align:left;padding:.6rem;border-radius:.8rem;border:1px solid #27272a;background:rgba(24,24,27,.3);color:#a1a1aa}
+.beanbtn.active{color:#fff;font-weight:600}
+.profbtn{text-align:left;padding:.6rem;border-radius:.8rem;border:1px solid var(--line2);background:rgba(24,24,27,.2);color:#a1a1aa}
+.profbtn.active{background:var(--panel2);border-color:rgba(16,185,129,.7);color:#fff}
+.metric{background:rgba(24,24,27,.5);border:1px solid var(--line2);border-radius:1rem;padding:.7rem;text-align:center}
+.metric .v{font-size:1.1rem;font-weight:900}
+.gauge-track{width:100%;background:#09090b;height:.5rem;border-radius:999px;overflow:hidden;border:1px solid var(--line2)}
+.logbox{background:#050506;border:1px solid var(--line2);border-radius:.9rem;padding:.7rem;font-family:ui-monospace,Menlo,monospace;font-size:.68rem;line-height:1.6;color:#a1a1aa;max-height:220px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+pre.code{background:#050506;border:1px solid var(--line2);border-radius:.9rem;padding:.8rem;font-size:.68rem;line-height:1.55;overflow-x:auto;color:#d4d4d8;white-space:pre}
+/* robot */
+.robot-case{position:relative;width:18rem;max-width:86vw;height:14rem;background:#27272a;border:4px solid #52525b;border-radius:1.5rem;display:flex;align-items:center;justify-content:center;padding:1rem;margin:0 auto}
+.robot-ear{position:absolute;top:-1.5rem;width:3rem;height:3rem;background:#27272a;display:flex;align-items:center;justify-content:center}
+.robot-ear.l{left:-.75rem;border-top:4px solid #52525b;border-left:4px solid #52525b;border-top-left-radius:999px;transform:rotate(-12deg)}
+.robot-ear.r{right:-.75rem;border-top:4px solid #52525b;border-right:4px solid #52525b;border-top-right-radius:999px;transform:rotate(12deg)}
+.robot-ear i{width:1.6rem;height:1.6rem;background:rgba(253,164,175,.85);display:block}
+.robot-ear.l i{border-top-left-radius:999px;transform:translate(6px,6px)}
+.robot-ear.r i{border-top-right-radius:999px;transform:translate(-6px,6px)}
+.robot-cap{position:absolute;top:-1.9rem;left:50%;transform:translateX(-50%);z-index:2;width:11rem;height:3rem;background:#78350f;border-bottom:6px solid #451a03;border-radius:50% 50% 0 0/100% 100% 0 0}
+.robot-face{width:100%;height:100%;background:#09090b;border-radius:1rem;border:2px solid #18181b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;position:relative;overflow:hidden}
+.eye{width:3.4rem;height:3.4rem;background:#022c22;border:3px solid var(--emerald2);border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.eye .pupil{width:1.9rem;height:1.9rem;background:var(--emerald2);border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;transition:transform .4s}
+.eye .pupil::after{content:"";width:.95rem;height:.95rem;background:#000;border-radius:50%}
+.eye .pupil::before{content:"";position:absolute;top:3px;right:3px;width:.6rem;height:.6rem;background:#fff;border-radius:50%;opacity:.85;z-index:1}
+.eye-line{width:3rem;height:.4rem;background:var(--emerald2);border-radius:999px}
+.bubble{background:#fff;color:#18181b;border-radius:1rem;padding:.8rem 1.1rem;box-shadow:0 10px 25px rgba(0,0,0,.35);text-align:center;font-weight:500;font-size:.88rem;line-height:1.5;max-width:24rem;margin:2rem auto 0;position:relative}
+.bubble::before{content:"";position:absolute;top:-.7rem;left:50%;transform:translateX(-50%) rotate(45deg);width:1.3rem;height:1.3rem;background:#fff}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-1.5px) rotate(-1deg)}75%{transform:translateX(1.5px) rotate(1deg)}}
+.pulse{animation:pulse 1.6s infinite}.bounce{animation:bounce 1s infinite}.spin{animation:spin 1.2s linear infinite}.shake{animation:shake .15s infinite}
+/* chat */
+.chat-scroll{overflow-y:auto;display:flex;flex-direction:column;gap:1rem;min-height:280px;max-height:52vh;padding-right:.25rem}
+.msg-bot{align-self:flex-start;max-width:88%}
+.msg-user{align-self:flex-end;max-width:88%}
+.bubble-bot{background:var(--panel2);border:1px solid #2e2e33;color:#e4e4e7;border-radius:1rem;border-top-left-radius:.25rem;padding:.75rem 1rem;font-size:.78rem;line-height:1.6;white-space:pre-wrap}
+.bubble-user{background:var(--emerald);color:#09090b;font-weight:600;border-radius:1rem;border-top-right-radius:.25rem;padding:.75rem 1rem;font-size:.78rem;line-height:1.6;white-space:pre-wrap}
+.typing{display:inline-flex;gap:.3rem;padding:.7rem .9rem;background:var(--panel2);border:1px solid #2e2e33;border-radius:1rem;border-top-left-radius:.25rem}
+.typing span{width:.5rem;height:.5rem;background:var(--emerald2);border-radius:50%;animation:bounce .8s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+/* modal */
+.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);display:flex;align-items:flex-start;justify-content:center;padding:.75rem;overflow-y:auto}
+.modal{width:100%;max-width:56rem;background:#09090b;border:1px solid rgba(34,211,238,.3);border-radius:1.5rem;overflow:hidden;margin:auto 0}
+.stepdot{width:2rem;height:2rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;border:2px solid var(--line);background:var(--panel2);color:var(--dim);flex:none}
+.stepdot.done{background:var(--emerald);border-color:var(--emerald);color:#09090b}
+.stepdot.now{border-color:var(--cyan);color:var(--cyan)}
+/* standby */
+#standby{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;overflow-y:auto}
+.glowbtn{margin-top:2rem;padding:.9rem 1.5rem;background:rgba(6,40,28,.4);border:1px solid rgba(16,185,129,.4);border-radius:1rem;font-size:.75rem;font-weight:800;letter-spacing:.06em;color:var(--emerald2);font-family:ui-monospace,Menlo,monospace;box-shadow:0 0 20px rgba(16,185,129,.15)}
+.glowbtn:hover{background:var(--emerald);color:#09090b}
+.simnote{font-size:.72rem;color:var(--dim);text-align:center;padding:.6rem 1rem;border:1px dashed #3f3f46;border-radius:.75rem;background:rgba(24,24,27,.4)}
+#goldenBullet{position:fixed;top:.75rem;right:.75rem;z-index:55;max-width:min(26rem,calc(100vw - 1.5rem))}
+@media(max-width:640px){#goldenBullet{left:.75rem}}
+.toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);z-index:70;background:#18181b;border:1px solid var(--line);color:#fff;padding:.6rem 1rem;border-radius:.8rem;font-size:.78rem;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+canvas#chart{width:100%;height:180px;display:block}
+.cup-wrap{position:relative;width:9rem;height:10rem;display:flex;align-items:flex-end;justify-content:center;padding-bottom:.5rem;margin:0 auto}
+.cup{width:6rem;height:7rem;background:rgba(255,255,255,.05);border:3px solid rgba(82,82,91,.6);border-radius:.2rem .2rem 1.5rem 1.5rem;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+</style>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zmyw928orb");
+</script>
+</head>
+<body>
+
+<!-- GOLDEN DROP BULLET (Arabic translation indicator) -->
+<div id="goldenBullet"></div>
+
+<!-- STANDBY / POWER OFF SCREEN -->
+<div id="standby">
+  <div style="text-align:center;max-width:24rem;margin-bottom:1.5rem">
+    <h1 style="margin:0;font-size:1.5rem;font-weight:900;letter-spacing:-.02em;text-transform:uppercase">Barista Bot OS</h1>
+    <p style="font-size:.75rem;color:var(--dim);font-weight:500;margin:.4rem 0 0">Smart Touchscreen Controller &amp; Calibration Console v1.4.2</p>
+    <p class="simnote" style="margin-top:.9rem">Simulation — no real machine connected.</p>
+  </div>
+  <div id="standbyRobot"></div>
+  <button class="glowbtn" id="powerOnBtn">⏻&nbsp; POWER ON CONSOLE</button>
+</div>
+
+<!-- MAIN CONSOLE -->
+<div id="console" class="hidden">
+  <div class="wrap" style="display:flex;flex-direction:column;gap:1.5rem">
+    <!-- HEADER -->
+    <header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line2);padding-bottom:1rem">
+      <div style="display:flex;align-items:center;gap:.75rem;background:var(--panel2);border:1px solid var(--line);border-radius:1rem;padding:.7rem .9rem;max-width:24rem">
+        <div style="width:3.6rem;height:3rem;background:#000;border:2px solid #3f3f46;border-radius:.7rem;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none">
+          <div style="display:flex;gap:.7rem"><span style="width:.8rem;height:.8rem;background:#022c22;border:1px solid var(--emerald2);border-radius:50%;display:flex;align-items:center;justify-content:center"><span style="width:.35rem;height:.35rem;background:var(--emerald2);border-radius:50%"></span></span><span style="width:.8rem;height:.8rem;background:#022c22;border:1px solid var(--emerald2);border-radius:50%;display:flex;align-items:center;justify-content:center"><span style="width:.35rem;height:.35rem;background:var(--emerald2);border-radius:50%"></span></span></div>
+          <span style="width:.35rem;height:.35rem;background:var(--rose);border-radius:50%;margin-top:.2rem"></span>
+        </div>
+        <div style="min-width:0">
+          <div style="font-size:.75rem;font-weight:800;color:var(--emerald2)">✦ Barista Bot</div>
+          <div id="robotSpeechMini" style="font-size:.7rem;color:#d4d4d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:13rem">Brewing live parameters…</div>
+        </div>
+      </div>
+      <div style="text-align:center" class="mono">
+        <div style="font-size:.62rem;letter-spacing:.15em;color:var(--dim);font-weight:800;text-transform:uppercase">Espresso Machine Telemetry</div>
+        <div style="font-size:.7rem;color:#a1a1aa;margin-top:.25rem">BOILER: <b style="color:var(--rose)">93.2°C</b> &nbsp;|&nbsp; PUMP LOAD: <b style="color:var(--emerald2)">9.0 BAR</b> &nbsp;|&nbsp; TOTAL EXTRACTIONS: <b id="hdrShots" style="color:#fff">12</b></div>
+        <div style="font-size:.65rem;color:var(--faint);margin-top:.3rem">Simulation — no real machine connected.</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.75rem">
+        <button id="freeDropBtn" style="position:relative;padding:.55rem .85rem;border-radius:1rem;background:linear-gradient(90deg,rgba(8,47,73,.85),rgba(23,37,84,.6),rgba(8,47,73,.85));border:1px solid rgba(34,211,238,.5);color:#a5f3fc;font-weight:800;font-size:.75rem;display:flex;align-items:center;gap:.5rem;box-shadow:0 8px 20px rgba(34,211,238,.2)">
+          <span>💧</span><span style="text-align:left;line-height:1.15"><span style="display:block;font-size:.58rem;color:rgba(103,232,249,.8)" class="mono">CLAIM 7 COFFEES</span>Free Drop 💧</span>
+          <span style="padding:.15rem .45rem;border-radius:999px;font-size:.58rem;font-weight:900;background:var(--amber2);color:#09090b" class="mono pulse">6 STEPS</span>
+        </button>
+        <div style="display:flex;align-items:center;gap:1rem;background:rgba(24,24,27,.4);border:1px solid var(--line2);padding:.6rem 1rem;border-radius:1rem">
+          <button id="soundToggle" aria-label="Toggle sound" style="background:none;border:0;color:var(--emerald2);font-size:1rem;padding:.2rem">🔊</button>
+          <label style="display:flex;align-items:center;gap:.4rem"><span style="font-size:.58rem;color:var(--dim)" class="mono">VOL</span><input id="volSlider" type="range" min="0" max="0.8" step="0.05" value="0.4" style="width:4rem"></label>
+          <span style="width:1px;height:1rem;background:#27272a"></span>
+          <button id="powerOffBtn" aria-label="Power off" title="Power off" style="background:none;border:0;color:var(--dim);font-size:1rem;padding:.2rem">⏻</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- LEFT PANE -->
+      <div style="display:flex;flex-direction:column;gap:1.5rem;min-width:0">
+        <div id="langToggle"></div>
+        <nav class="tabs" aria-label="Console sections">
+          <button data-tab="brew" class="active">☕ <span id="tabBrewLbl">Brew</span></button>
+          <button data-tab="chat">✦ <span id="tabChatLbl">Chat</span></button>
+          <button data-tab="maintenance">⚙ <span id="tabSvcLbl">Service</span></button>
+          <button data-tab="link">▣ <span id="tabLinkLbl">Link</span></button>
+        </nav>
+
+        <div class="card" style="padding:1.25rem">
+          <h3 style="margin:0 0 1rem;font-size:.75rem;color:#a1a1aa;text-transform:uppercase;letter-spacing:.05em">↗ <span id="statsTitle">Lab Extraction Statistics</span></h3>
+          <div class="grid2">
+            <div style="background:#09090b;border:1px solid var(--line2);border-radius:1rem;padding:.7rem"><span style="font-size:.58rem;color:var(--dim);display:block" class="mono" id="waterLbl">WATER CONSUMED</span><span class="mono" style="font-size:1rem;font-weight:900"><span id="statWater">1.45</span> <span style="font-size:.7rem;font-weight:400">L</span></span></div>
+            <div style="background:#09090b;border:1px solid var(--line2);border-radius:1rem;padding:.7rem"><span style="font-size:.58rem;color:var(--dim);display:block" class="mono" id="beansLbl">ACTIVE BEANS IN USE</span><span class="mono" id="statBeans" style="font-size:1rem;font-weight:900;text-transform:uppercase">COLOMBIA</span></div>
+          </div>
+          <div class="divider" style="margin-top:1rem;padding-top:.8rem">
+            <span style="font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.4rem" class="mono" id="scoreLbl">Shot Score History</span>
+            <div id="scoreBars" style="display:flex;gap:.35rem;height:1.6rem;align-items:flex-end"></div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:1.25rem;flex:1">
+          <h4 style="margin:0 0 .6rem;font-size:.75rem;color:#a1a1aa;text-transform:uppercase;letter-spacing:.05em">📖 <span id="guideTitle">Barista Reference Guide</span></h4>
+          <ul id="guideList" style="margin:0;padding:0;list-style:none;font-size:.7rem;color:#a1a1aa;line-height:1.6;display:flex;flex-direction:column;gap:.6rem"></ul>
+          <div class="divider" style="margin-top:1rem;padding-top:.8rem;font-size:.62rem;color:var(--dim)" >🏆 <span id="certLbl">Certified specialty coffee lab OS</span></div>
+        </div>
+
+        <div id="dropBanner" role="button" tabindex="0" style="padding:1rem;border-radius:1.5rem;background:linear-gradient(135deg,rgba(8,47,73,.6),#18181b,rgba(23,37,84,.5));border:1px solid rgba(34,211,238,.4);cursor:pointer">
+          <div style="display:flex;gap:.75rem;align-items:center">
+            <div style="width:2.5rem;height:2.5rem;border-radius:1rem;background:rgba(34,211,238,.2);border:1px solid rgba(34,211,238,.5);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex:none" class="bounce">💧</div>
+            <div style="min-width:0">
+              <div style="display:flex;gap:.4rem;flex-wrap:wrap"><span class="pill" style="background:rgba(34,211,238,.15);color:#67e8f9;border-color:rgba(34,211,238,.3)" id="dropBannerTag">7 Coffees Free Drop</span><span style="font-size:.58rem;color:var(--amber2);font-weight:800" class="mono" id="dropBannerSteps">6 Steps</span></div>
+              <div style="font-size:.75rem;font-weight:800;color:#fff;margin-top:.3rem" id="dropBannerTitle">Speed Reading &amp; 2,600 Chars Focus</div>
+              <p style="font-size:.68rem;color:#a1a1aa;margin:.15rem 0 0" id="dropBannerSub">Share post forward to claim weekly delivery to your exact address.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE -->
+      <div style="min-width:0">
+        <section id="pane-brew"></section>
+        <section id="pane-chat" class="hidden"></section>
+        <section id="pane-maintenance" class="hidden"></section>
+        <section id="pane-link" class="hidden"></section>
+      </div>
+    </div>
+    <p class="simnote">Simulation — no real machine connected. BrewLogic runs entirely in your browser; the Barista Bot chat answers from built-in recipes.</p>
+  </div>
+</div>
+
+<!-- COFFEE DROP MODAL -->
+<div id="dropModal" class="hidden"></div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+"use strict";
+/* ============ AUDIO SYNTH (ported from src/lib/audio.ts) ============ */
+var audioSynth = (function(){
+  var ctx=null, mainVolume=null, enabled=true;
+  var grinderOsc=null, grinderNoise=null, grinderGain=null;
+  var pumpOsc=null, pumpGain=null, steamNoise=null, steamGain=null;
+  function initCtx(){
+    if(!ctx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC){ ctx=new AC(); mainVolume=ctx.createGain(); mainVolume.gain.setValueAtTime(0.4, ctx.currentTime); mainVolume.connect(ctx.destination); }
+    }
+    if(ctx && ctx.state==='suspended') ctx.resume();
+  }
+  function noiseNode(){
+    if(!ctx) return null;
+    var size=ctx.sampleRate*2, buf=ctx.createBuffer(1,size,ctx.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<size;i++) d[i]=Math.random()*2-1;
+    var s=ctx.createBufferSource(); s.buffer=buf; s.loop=true; s.start(0); return s;
+  }
+  function stopSrc(n){ try{ if(n) n.stop(); }catch(e){} }
+  var api={
+    toggle:function(on){ enabled=on; if(!on) api.stopAll(); else initCtx(); },
+    setVolume:function(v){ initCtx(); if(mainVolume&&ctx) mainVolume.gain.setValueAtTime(v, ctx.currentTime); },
+    playBeep:function(freq,dur){
+      if(!enabled) return; freq=freq||880; dur=dur||0.15; initCtx(); if(!ctx||!mainVolume) return;
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(freq, ctx.currentTime);
+      g.gain.setValueAtTime(0.15, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+dur);
+      o.connect(g); g.connect(mainVolume); o.start(); o.stop(ctx.currentTime+dur);
+    },
+    startGrinder:function(){
+      if(!enabled) return; initCtx(); if(!ctx||!mainVolume) return; api.stopGrinder();
+      var o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(110, ctx.currentTime);
+      var n=noiseNode(), f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.setValueAtTime(600, ctx.currentTime); f.Q.setValueAtTime(3.0, ctx.currentTime);
+      var g=ctx.createGain(); g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(0.2, ctx.currentTime+0.2);
+      if(n){ n.connect(f); f.connect(g); grinderNoise=n; }
+      o.connect(g); g.connect(mainVolume); o.start(); grinderOsc=o; grinderGain=g;
+    },
+    stopGrinder:function(){
+      if(ctx&&grinderGain&&grinderOsc){ var t=ctx.currentTime,o=grinderOsc,n=grinderNoise; grinderGain.gain.setValueAtTime(grinderGain.gain.value,t); grinderGain.gain.exponentialRampToValueAtTime(0.001,t+0.3); setTimeout(function(){stopSrc(o);stopSrc(n);},400); }
+      grinderOsc=null; grinderNoise=null; grinderGain=null;
+    },
+    startPump:function(){
+      if(!enabled) return; initCtx(); if(!ctx||!mainVolume) return; api.stopPump();
+      var o=ctx.createOscillator(); o.type='triangle'; o.frequency.setValueAtTime(55, ctx.currentTime);
+      var mod=ctx.createOscillator(); mod.frequency.setValueAtTime(12, ctx.currentTime);
+      var mg=ctx.createGain(); mg.gain.setValueAtTime(10, ctx.currentTime);
+      var f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(150, ctx.currentTime);
+      var g=ctx.createGain(); g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(0.3, ctx.currentTime+0.5);
+      mod.connect(mg); mg.connect(o.frequency); o.connect(f); f.connect(g); g.connect(mainVolume);
+      o.start(); mod.start(); pumpOsc=o; pumpGain=g;
+    },
+    stopPump:function(){
+      if(ctx&&pumpGain&&pumpOsc){ var t=ctx.currentTime,o=pumpOsc; pumpGain.gain.setValueAtTime(pumpGain.gain.value,t); pumpGain.gain.exponentialRampToValueAtTime(0.001,t+0.4); setTimeout(function(){stopSrc(o);},500); }
+      pumpOsc=null; pumpGain=null;
+    },
+    startSteam:function(){
+      if(!enabled) return; initCtx(); if(!ctx||!mainVolume) return; api.stopSteam();
+      var n=noiseNode(), f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.setValueAtTime(2500, ctx.currentTime); f.Q.setValueAtTime(0.8, ctx.currentTime);
+      var g=ctx.createGain(); g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(0.15, ctx.currentTime+0.1);
+      if(n){ n.connect(f); f.connect(g); steamNoise=n; }
+      g.connect(mainVolume); steamGain=g;
+    },
+    stopSteam:function(){
+      if(ctx&&steamGain){ var t=ctx.currentTime,n=steamNoise; steamGain.gain.setValueAtTime(steamGain.gain.value,t); steamGain.gain.exponentialRampToValueAtTime(0.001,t+0.2); setTimeout(function(){stopSrc(n);},300); }
+      steamNoise=null; steamGain=null;
+    },
+    stopAll:function(){ api.stopGrinder(); api.stopPump(); api.stopSteam(); }
+  };
+  return api;
+})();
+
+/* ============ STATE ============ */
+var state={
+  poweredOn:false, activeTab:'brew',
+  waterLevel:95, beansLevel:80, dripTrayLevel:15, descalingHealth:94, currentBeans:'colombian',
+  totalShots:12, waterUsedMl:1450,
+  recipe:{name:'Espresso Double Shot', beans:'colombian', grind:2.2, temp:93, yieldWeight:36, profile:'standard'},
+  selectedDrink:'espresso', isBrewing:false,
+  robotExpression:'idle', robotSpeech:"Hi! Ready to make a coffee? Tap the screen to start!",
+  soundEnabled:true, soundVolume:0.4,
+  chatHistory:[{id:'welcome', role:'assistant', text:"Meow! Welcome to your automated espresso station. I am Barista Bot, your cybernetic coffee companion! Go ahead and select a preset, customize your grind size, or ask me for advice on dialing in your shots. Let's make something purr-fect!", timestamp:new Date().toISOString()}],
+  isGenerating:false,
+  isArabic:true, bulletVisible:true, bulletGlow:'glowing', glowSecs:8
+};
+var glowTimer=null;
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.add('hidden');},2600); }
+function t(en, ar, technical){ if(!state.isArabic || !ar || technical) return en; return en+' • '+ar; }
+function setRobot(expr, speech){ state.robotExpression=expr; if(speech!=null){ state.robotSpeech=speech; var m=$('robotSpeechMini'); if(m) m.textContent=speech; } renderRobotFace(); }
+
+/* ============ ROBOT DISPLAY ============ */
+function eyesHTML(expr, blink){
+  if(blink) return '<div style="display:flex;justify-content:space-around;width:100%;padding:0 1.5rem"><div class="eye-line"></div><div class="eye-line"></div></div>';
+  if(expr==='strained'||expr==='cleaning') return '<div style="display:flex;justify-content:space-around;width:100%;padding:0 1rem;font-size:1.8rem;color:var(--emerald2);font-weight:900">&gt;_&lt;&nbsp;&nbsp;&gt;_&lt;</div>';
+  if(expr==='happy') return '<div style="display:flex;justify-content:space-around;width:100%;padding:0 1rem;font-size:1.9rem;color:var(--emerald2);font-weight:900">◠&nbsp;&nbsp;&nbsp;◠</div>';
+  return '<div style="display:flex;justify-content:space-around;width:100%;padding:0 1rem"><div class="eye"><div class="pupil" data-pupil></div></div><div class="eye"><div class="pupil" data-pupil></div></div></div>';
+}
+function mouthHTML(expr){
+  if(expr==='talking') return '<div style="width:2rem;height:.7rem;background:#4c0519;border:1px solid var(--rose);border-radius:0 0 999px 999px"></div>';
+  if(expr==='happy') return '<div style="width:2.5rem;height:1.1rem;background:#4c0519;border:1px solid var(--rose);border-radius:0 0 999px 999px"></div>';
+  if(expr==='strained') return '<div style="color:var(--rose);font-size:1rem">〰</div>';
+  return '<div style="display:flex;gap:2px"><span style="width:1rem;height:.6rem;border-bottom:2px solid var(--emerald2);border-right:2px solid var(--emerald2);border-bottom-right-radius:999px;display:block"></span><span style="width:1rem;height:.6rem;border-bottom:2px solid var(--emerald2);border-left:2px solid var(--emerald2);border-bottom-left-radius:999px;display:block"></span></div>';
+}
+function robotHTML(expr, speech, compact){
+  if(compact) return '';
+  return '<div style="position:relative;padding-top:2rem">'
+    +'<div class="robot-cap"></div>'
+    +'<div class="robot-case"><div class="robot-ear l"><i></i></div><div class="robot-ear r"><i></i></div>'
+    +'<div style="position:absolute;left:-1.2rem;top:50%;transform:translateY(-50%);width:1.1rem;height:5rem;background:#3f3f46;border:1px solid #52525b;border-radius:999px 0 0 999px"></div>'
+    +'<div style="position:absolute;right:-1.2rem;top:50%;transform:translateY(-50%);width:1.1rem;height:5rem;background:#3f3f46;border:1px solid #52525b;border-radius:0 999px 999px 0"></div>'
+    +'<div class="robot-face" id="robotFaceInner">'+eyesHTML(expr,false)
+    +'<div style="display:flex;flex-direction:column;align-items:center"><span style="width:.8rem;height:.55rem;background:var(--rose2);border-radius:2px 2px 999px 999px;display:block"></span><span style="width:2px;height:.35rem;background:rgba(167,243,208,.5);display:block"></span>'+mouthHTML(expr)+'</div>'
+    +'<div class="pulse mono" style="position:absolute;bottom:.5rem;font-size:.6rem;letter-spacing:.15em;color:rgba(16,185,129,.8)">TAP TO INTERACT</div>'
+    +'</div></div></div>'
+    +(speech? '<div class="bubble">'+esc(speech)+'</div>':'');
+}
+var blinkOn=false;
+function renderRobotFace(){
+  var host=$('standbyRobot');
+  if(host && !state.poweredOn) host.innerHTML=robotHTML(state.robotExpression, state.robotSpeech, false);
+}
+setInterval(function(){ blinkOn=!blinkOn; if(blinkOn){ setTimeout(function(){blinkOn=false;},200);} },4500);
+setInterval(function(){
+  var ps=document.querySelectorAll('[data-pupil]');
+  var x=(Math.random()-0.5)*6, y= state.robotExpression==='focus'?4:(Math.random()-0.5)*4;
+  ps.forEach(function(p){ p.style.transform='translate('+x+'px,'+y+'px)'; });
+},3000);
+
+/* ============ GOLDEN BULLET + LANGUAGE ============ */
+function renderBullet(){
+  var b=$('goldenBullet');
+  if(!state.bulletVisible || !state.isArabic){ b.innerHTML=''; return; }
+  var glowing = state.bulletGlow==='glowing';
+  b.innerHTML='<div id="bulletCard" style="padding:.6rem 1rem;border-radius:1rem;border:1px solid '+(glowing?'#fde68a':'rgba(245,158,11,.6)')+';background:'+(glowing?'linear-gradient(90deg,#f59e0b,#facc15,#d97706)':'linear-gradient(90deg,rgba(24,24,27,.95),rgba(69,26,3,.9))')+';color:'+(glowing?'#09090b':'#fde68a')+';box-shadow:0 15px 35px rgba(245,158,11,.35);display:flex;gap:.7rem;align-items:center;cursor:pointer" title="Double-tap to vanish">'
+    +'<span style="width:2.2rem;height:2.2rem;border-radius:.7rem;background:'+(glowing?'#09090b':'rgba(245,158,11,.2)')+';color:#fcd34d;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex:none" class="bounce">💧</span>'
+    +'<span style="flex:1;min-width:0"><span class="mono" style="font-size:.58rem;font-weight:900;padding:.1rem .4rem;border-radius:.3rem;background:'+(glowing?'#09090b':'rgba(245,158,11,.2)')+';color:#fcd34d">'+(glowing?('GLOWING ('+state.glowSecs+'s)'):'STABILIZED')+'</span> <span style="font-size:.6rem;font-weight:700" class="mono">Double-tap to Vanish • انقر مرتين للإخفاء</span><span style="display:block;font-size:.75rem;font-weight:900;line-height:1.35;color:'+(glowing?'#09090b':'#fff')+'">💧 Arabic Translation 75% Active • الترجمة العربية مفعلة</span></span>'
+    +'<button id="bulletX" aria-label="Dismiss" style="background:none;border:0;font-size:1rem;padding:.3rem;color:inherit">✕</button></div>';
+  var card=$('bulletCard');
+  card.addEventListener('dblclick', vanishBullet);
+  var lastTap=0;
+  card.addEventListener('touchend', function(){ var now=Date.now(); if(now-lastTap<400 && now-lastTap>0){ vanishBullet(); lastTap=0; } else lastTap=now; });
+  $('bulletX').addEventListener('click', function(e){ e.stopPropagation(); vanishBullet(); });
+}
+function startGlow(){
+  clearInterval(glowTimer); state.glowSecs=8; state.bulletGlow='glowing'; renderBullet();
+  glowTimer=setInterval(function(){ state.glowSecs--; if(state.glowSecs<=0){ state.bulletGlow='stabilized'; state.glowSecs=0; clearInterval(glowTimer);} renderBullet(); },1000);
+}
+function vanishBullet(){ audioSynth.playBeep(450,0.12); state.bulletVisible=false; clearInterval(glowTimer); renderBullet(); }
+function renderLangToggle(){
+  var host=$('langToggle'); var on=state.isArabic;
+  host.innerHTML='<div id="langCard" style="padding:.65rem .9rem;border-radius:1rem;border:1px solid '+(on?'rgba(251,191,36,.6)':'#27272a')+';background:'+(on?'linear-gradient(90deg,rgba(245,158,11,.2),rgba(234,179,8,.1),rgba(245,158,11,.2))':'rgba(24,24,27,.8)')+';display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none" title="Double-tap to bring or vanish Arabic translation">'
+    +'<span style="display:flex;gap:.6rem;align-items:center"><span style="width:1.8rem;height:1.8rem;border-radius:.7rem;background:'+(on?'linear-gradient(135deg,#fbbf24,#d97706)':'#27272a')+';color:'+(on?'#09090b':'#71717a')+';display:flex;align-items:center;justify-content:center">💧</span>'
+    +'<span><span style="display:block;font-size:.68rem;font-weight:900;color:#fff" class="mono">'+(on?'75% Arabic • العربية':'Arabic Translation')+'</span><span style="display:block;font-size:.62rem;color:#a1a1aa" class="mono">Double-tap to '+(on?'vanish':'bring')+' • انقر مرتين '+(on?'للإخفاء':'للإظهار')+'</span></span></span>'
+    +'<button id="langPill" class="pill" style="background:'+(on?'rgba(251,191,36,.2)':'#27272a')+';color:'+(on?'#fcd34d':'#71717a')+';border-color:'+(on?'rgba(251,191,36,.4)':'#3f3f46')+'">'+(on?'ON • مفعل':'OFF • متوقف')+'</button></div>';
+  var card=$('langCard'), lastTap=0;
+  function toggle(){ audioSynth.playBeep(state.isArabic?400:880,0.15); state.isArabic=!state.isArabic; if(state.isArabic){ state.bulletVisible=true; startGlow(); } else { state.bulletVisible=false; clearInterval(glowTimer); renderBullet(); } applyLanguage(); renderLangToggle(); }
+  card.addEventListener('dblclick', toggle);
+  card.addEventListener('touchend', function(){ var now=Date.now(); if(now-lastTap<400&&now-lastTap>0){ toggle(); lastTap=0;} else lastTap=now; });
+  $('langPill').addEventListener('click', function(e){ e.stopPropagation(); toggle(); });
+}
+function applyLanguage(){
+  $('tabBrewLbl').textContent=t('Brew','تحضير'); $('tabChatLbl').textContent=t('Chat','محادثة');
+  $('tabSvcLbl').textContent=t('Service','صيانة'); $('tabLinkLbl').textContent=t('Link','ربط');
+  $('statsTitle').textContent=t('Lab Extraction Statistics','إحصائيات استخلاص المختبر');
+  $('waterLbl').textContent=t('WATER CONSUMED','المياه المستهلكة'); $('beansLbl').textContent=t('ACTIVE BEANS IN USE','نوع البن المستخدم');
+  $('scoreLbl').textContent=t('Shot Score History','سجل جودة الاستخلاص');
+  $('guideTitle').textContent=t('Barista Reference Guide','دليل الباريستا المرجعي');
+  $('certLbl').textContent=t('Certified specialty coffee lab OS','نظام مختبر القهوة المتخصصة المعتمد');
+  $('dropBannerTag').textContent=t('7 Coffees Free Drop','7 أكواب قهوة مجانية');
+  $('dropBannerSteps').textContent=t('6 Steps','6 خطوات');
+  $('dropBannerTitle').textContent=t('Speed Reading & 2,600 Chars Focus','قراءة سريعة وتركيز 2600 حرف/دقيقة');
+  $('dropBannerSub').textContent=t('Share post forward to claim weekly delivery to your exact address.','شارك المنشور لاستلام قهوتك الأسبوعية لعنوانك الدقيق.');
+  renderGuide();
+}
+function renderGuide(){
+  var items=[
+    ['●','#f59e0b', t('Acidity / Sourness','الحموضة'), t('Under-extracted. Grind finer, increase temperature, or pull a longer yield.','استخلاص ضعيف. اطحن أنعم، ارفع الحرارة، أو زد كمية المشروب.')],
+    ['●','#fb7185', t('Bitterness / Astringency','المرارة'), t('Over-extracted. Grind coarser, lower temp, or shorten extraction.','استخلاص زائد. اطحن أخشن، خفض الحرارة، أو قلل وقت الاستخلاص.')],
+    ['●','#60a5fa', t('Pre-Infusion','الترطيب المسبق'), t('Saturates the puck at 2-3 bar. Reduces channeling and maximizes sweetness in light roasts.','ترطيب قرص القهوة بضغط 2-3 بار لتقليل الفجوات وتعظيم الحلاوة.')]
+  ];
+  $('guideList').innerHTML=items.map(function(it){ return '<li style="display:flex;gap:.5rem"><span style="color:'+it[1]+'">'+it[0]+'</span><span><b style="color:#e4e4e7">'+esc(it[2])+'</b>: '+esc(it[3])+'</span></li>'; }).join('');
+}
+function renderStats(){
+  $('statWater').textContent=(state.waterUsedMl/1000).toFixed(2);
+  $('statBeans').textContent=state.recipe.beans.slice(0,8);
+  $('hdrShots').textContent=state.totalShots;
+  var scores=[92,94,96,91,88,95,96,94,98,97];
+  $('scoreBars').innerHTML=scores.map(function(sc,i){ return '<div title="Shot '+(i+1)+': '+sc+'/100" style="flex:1;background:rgba(16,185,129,.2);border-radius:2px 2px 0 0;height:'+(sc-50)+'%"></div>'; }).join('');
+}
+
+/* ============ BREW CONTROL (ported from BrewControl.tsx) ============ */
+var DRINK_PRESETS={
+  espresso:{name:'Espresso',desc:'Pure, concentrated double shot with rich crema.',beans:'colombian',grind:2.2,temp:93,yieldWeight:36,profile:'standard'},
+  macchiato:{name:'Macchiato',desc:'Double espresso marked with a dollop of microfoam.',beans:'colombian',grind:2.2,temp:93,yieldWeight:36,profile:'pre_infusion'},
+  cappuccino:{name:'Cappuccino',desc:'Balanced thirds of espresso, steamed milk, and heavy foam.',beans:'sumatran',grind:2.0,temp:92,yieldWeight:38,profile:'standard'},
+  latte:{name:'Latte',desc:'Espresso with rich steamed milk and a thin layer of microfoam.',beans:'ethiopian',grind:2.4,temp:94,yieldWeight:40,profile:'pre_infusion'},
+  flat_white:{name:'Flat White',desc:'Velvety ristretto shot paired with smooth, dense microfoam.',beans:'colombian',grind:2.1,temp:93,yieldWeight:32,profile:'blooming'},
+  americano:{name:'Americano',desc:'Double shot of espresso diluted with pristine hot water.',beans:'sumatran',grind:2.3,temp:91,yieldWeight:45,profile:'standard'},
+  custom:{name:'Custom Profile',desc:'Create your own extraction recipe and pressure curves.',beans:'ethiopian',grind:2.5,temp:93,yieldWeight:36,profile:'standard'}
+};
+var BEANS_DETAILS={
+  ethiopian:{label:'Ethiopian Yirgacheffe',roast:'Light Roast',notes:'Floral, jasmine, lemon zest, high acidity',color:'rgba(245,158,11,.18)'},
+  colombian:{label:'Colombian Supremo',roast:'Medium Roast',notes:'Sweet caramel, toasted almonds, chocolate, balanced acidity',color:'rgba(249,115,22,.18)'},
+  sumatran:{label:'Sumatran Mandheling',roast:'Dark Roast',notes:'Cedar wood, black pepper, earthy, full body, low acidity',color:'rgba(120,113,108,.25)'},
+  decaf:{label:'Swiss Water Decaf',roast:'Medium-Dark Roast',notes:'Smooth brown sugar, toasted pecans, caffeine-free',color:'rgba(37,99,235,.2)'}
+};
+var PROFILE_DETAILS={
+  standard:{label:'Standard 9-Bar',desc:'Fast ramp to flat 9 bars. Classic Italian extraction curve.'},
+  blooming:{label:'Blooming Profile',desc:'2-bar pre-infusion, 10s pause to wet coffee, ramp to 8 bar. Great for light roasts.'},
+  pre_infusion:{label:'Slayer Pre-Infusion',desc:'6s of low-flow 3-bar saturate, smooth rise to 9-bar. Maximizes sweetness.'},
+  pressure_drop:{label:'Pressure Decay',desc:'Peak at 9 bar, decaying to 5 bar in the second half. Prevents over-extraction.'}
+};
+function grindLabel(g){ if(g<1.8) return 'Extremely Fine (Ristretto)'; if(g<2.5) return 'Fine (Espresso)'; if(g<3.5) return 'Medium-Fine (Moka Pot)'; return 'Medium / Coarse (Filter)'; }
+function renderBrew(){
+  var host=$('pane-brew');
+  if(state.isBrewing){ renderSimulator(host); return; }
+  var r=state.recipe, low = state.waterLevel<10||state.beansLevel<10;
+  var presets=Object.keys(DRINK_PRESETS).map(function(k){
+    var p=DRINK_PRESETS[k], act=state.selectedDrink===k;
+    return '<button class="preset'+(act?' active':'')+'" data-preset="'+k+'"><span style="display:flex;gap:.4rem;font-weight:800;font-size:.75rem">☕ '+esc(p.name)+'</span><span style="display:block;font-size:.62rem;color:var(--dim);margin-top:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(p.desc)+'</span></button>';
+  }).join('');
+  var beans=Object.keys(BEANS_DETAILS).map(function(k){
+    var b=BEANS_DETAILS[k], act=r.beans===k;
+    return '<button class="beanbtn'+(act?' active':'')+'" data-bean="'+k+'" style="'+(act?('background:'+b.color+';border-color:rgba(245,158,11,.5)'):'')+'"><span style="display:block;font-size:.75rem;font-weight:800;'+(act?'color:#fff':'color:#a1a1aa')+'">'+esc(b.label)+'</span><span class="mono" style="display:block;font-size:.56rem;color:var(--dim);text-transform:uppercase;margin-top:.15rem">'+esc(b.roast)+'</span><span style="display:block;font-size:.56rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(b.notes)+'</span></button>';
+  }).join('');
+  var profs=Object.keys(PROFILE_DETAILS).map(function(k){
+    var p=PROFILE_DETAILS[k], act=r.profile===k;
+    return '<button class="profbtn'+(act?' active':'')+'" data-profile="'+k+'"><span style="display:flex;gap:.4rem;align-items:center;font-size:.68rem;font-weight:800"><span style="width:.45rem;height:.45rem;border-radius:50%;background:'+(act?'var(--emerald2)':'#52525b')+'"></span>'+esc(p.label)+'</span><span style="display:block;font-size:.56rem;color:var(--dim);margin-top:.25rem;line-height:1.5">'+esc(p.desc)+'</span></button>';
+  }).join('');
+  host.innerHTML='<div class="card">'
+    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line2);padding-bottom:1rem;margin-bottom:1rem"><div><h2>⚙ Extraction Controller</h2><p class="sub" style="margin:.25rem 0 0">Configure parameters or select a preset recipe.</p></div>'+(low?'<span class="pill pulse" style="background:rgba(245,158,11,.1);color:var(--amber2)">RESOURCE WARNING</span>':'')+'</div>'
+    +'<h3 style="font-size:.7rem;color:#a1a1aa;text-transform:uppercase;letter-spacing:.05em;margin:0 0 .5rem">Preset Drinks</h3><div class="grid3" style="margin-bottom:1.2rem">'+presets+'</div>'
+    +'<h3 style="font-size:.7rem;color:#a1a1aa;text-transform:uppercase;letter-spacing:.05em;margin:0 0 .5rem">Coffee Beans Origin</h3><div class="grid2" style="margin-bottom:1.2rem">'+beans+'</div>'
+    +'<div style="background:rgba(24,24,27,.3);border:1px solid var(--line2);border-radius:.8rem;padding:.8rem;margin-bottom:.8rem"><div style="display:flex;justify-content:space-between"><span style="font-size:.75rem">↻ Grind Size</span><span class="mono" style="font-size:.75rem;font-weight:800;color:var(--amber2)" id="grindVal">'+r.grind.toFixed(1)+'</span></div><input type="range" id="grindSlider" min="1" max="5" step="0.1" value="'+r.grind+'"><div style="display:flex;justify-content:space-between;font-size:.56rem;color:var(--dim)"><span id="grindLbl">'+grindLabel(r.grind)+'</span><span>1.0 = Turkish | 5.0 = Coarse</span></div></div>'
+    +'<div class="grid2" style="margin-bottom:1.2rem">'
+    +'<div style="background:rgba(24,24,27,.3);border:1px solid var(--line2);border-radius:.8rem;padding:.8rem"><div style="display:flex;justify-content:space-between"><span style="font-size:.75rem">🌡 Brew Temp</span><span class="mono" style="font-size:.75rem;font-weight:800;color:var(--rose)" id="tempVal">'+r.temp+'°C</span></div><input type="range" id="tempSlider" min="88" max="96" step="1" value="'+r.temp+'"><div style="display:flex;justify-content:space-between;font-size:.5rem;color:var(--faint)" class="mono"><span>88°C</span><span>96°C</span></div></div>'
+    +'<div style="background:rgba(24,24,27,.3);border:1px solid var(--line2);border-radius:.8rem;padding:.8rem"><div style="display:flex;justify-content:space-between"><span style="font-size:.75rem">⚖ Espresso Yield</span><span class="mono" style="font-size:.75rem;font-weight:800;color:var(--blue)" id="yieldVal">'+r.yieldWeight+'g</span></div><input type="range" id="yieldSlider" min="20" max="60" step="1" value="'+r.yieldWeight+'"><div style="display:flex;justify-content:space-between;font-size:.5rem;color:var(--faint)" class="mono"><span>20g (Ristretto)</span><span>60g (Lungo)</span></div></div></div>'
+    +'<h3 style="font-size:.7rem;color:#a1a1aa;text-transform:uppercase;letter-spacing:.05em;margin:0 0 .5rem">Pressure Profiling</h3><div class="grid2" style="margin-bottom:1.2rem">'+profs+'</div>'
+    +'<div class="divider" style="padding-top:1rem"><button id="startBrewBtn" '+(low?'disabled':'')+' class="btn btn-emerald" style="width:100%;padding:1rem;font-size:.85rem;border-radius:1rem">🔥 START EXTRACTION SESSION</button>'+(low?'<p style="font-size:.62rem;color:rgba(245,158,11,.8);text-align:center;margin:.5rem 0 0">Fill the water tank and coffee beans hopper in Maintenance first!</p>':'')+'</div>'
+    +'</div>';
+  host.querySelectorAll('[data-preset]').forEach(function(b){ b.addEventListener('click', function(){
+    var k=b.getAttribute('data-preset'), p=DRINK_PRESETS[k];
+    state.selectedDrink=k; state.recipe={name:p.name,beans:p.beans,grind:p.grind,temp:p.temp,yieldWeight:p.yieldWeight,profile:p.profile};
+    audioSynth.playBeep(600,0.08); renderStats(); renderBrew();
+  });});
+  host.querySelectorAll('[data-bean]').forEach(function(b){ b.addEventListener('click', function(){ updateField('beans', b.getAttribute('data-bean')); }); });
+  host.querySelectorAll('[data-profile]').forEach(function(b){ b.addEventListener('click', function(){ updateField('profile', b.getAttribute('data-profile')); }); });
+  $('grindSlider').addEventListener('input', function(e){ updateField('grind', parseFloat(e.target.value), true); $('grindVal').textContent=state.recipe.grind.toFixed(1); $('grindLbl').textContent=grindLabel(state.recipe.grind); });
+  $('tempSlider').addEventListener('input', function(e){ updateField('temp', parseInt(e.target.value,10), true); $('tempVal').textContent=state.recipe.temp+'°C'; });
+  $('yieldSlider').addEventListener('input', function(e){ updateField('yieldWeight', parseInt(e.target.value,10), true); $('yieldVal').textContent=state.recipe.yieldWeight+'g'; });
+  $('startBrewBtn').addEventListener('click', startBrew);
+}
+function updateField(field, value, silent){
+  state.selectedDrink='custom';
+  state.recipe[field]=value;
+  renderStats();
+  if(!silent) renderBrew();
+  else { /* keep sliders live without full re-render */ var host=$('pane-brew'); host.querySelectorAll('[data-preset]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-preset')==='custom'); }); }
+}
+function startBrew(){
+  if(state.waterLevel<10||state.beansLevel<10){ setRobot('strained',"Oh no! I don't have enough water or beans to grind. Please top me up in the Maintenance tab!"); return; }
+  state.isBrewing=true; setRobot('focus', state.robotSpeech); renderBrew();
+}
+function finishBrew(yieldW){
+  state.isBrewing=false;
+  state.waterLevel=Math.max(0,state.waterLevel-12); state.beansLevel=Math.max(0,state.beansLevel-8);
+  state.dripTrayLevel=Math.min(100,state.dripTrayLevel+5); state.descalingHealth=Math.max(0,state.descalingHealth-2);
+  state.totalShots+=1; state.waterUsedMl+= yieldW*1.5;
+  renderStats(); renderBrew(); renderMaintenance();
+}
+function cancelBrew(){ audioSynth.stopAll(); state.isBrewing=false; setRobot('idle',"Extraction aborted. Flushed portafilter chamber."); renderBrew(); }
+
+/* ============ BREW SIMULATOR (ported from BrewSimulator.tsx) ============ */
+var sim={step:'grinding', grindProgress:0, tampForce:0, tamped:false, tampResult:null, brewTime:0, pressure:0, flow:0, yieldG:0, temp:0, data:[], report:null, timers:[]};
+function simClear(){ sim.timers.forEach(function(id){ clearInterval(id); clearTimeout(id); }); sim.timers=[]; }
+function renderSimulator(host){
+  sim={step:'grinding', grindProgress:0, tampForce:0, tamped:false, tampResult:null, brewTime:0, pressure:0, flow:0, yieldG:0, temp:state.recipe.temp-2, data:[], report:null, timers:[]};
+  host.innerHTML='<div class="card" style="position:relative;overflow:hidden">'
+    +'<button id="abortBtn" class="btn mono" style="position:absolute;top:1rem;right:1rem;font-size:.65rem;z-index:5">ABORT SESSION</button>'
+    +'<div id="simBody"></div></div>';
+  $('abortBtn').addEventListener('click', function(){ simClear(); cancelBrew(); });
+  runGrinding();
+}
+function simBody(html){ var b=$('simBody'); if(b) b.innerHTML=html; }
+function runGrinding(){
+  setRobot('focus',"Grinding fresh beans. Listen to that burr grinder crush them perfectly!");
+  audioSynth.startGrinder();
+  simBody('<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.2rem;padding:3rem 0">'
+    +'<div class="shake" style="width:6rem;height:7rem;background:var(--panel2);border:2px solid var(--line);border-radius:1rem;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:.7rem"><span style="font-size:1rem">🫘</span><span class="mono" style="font-size:.58rem;color:var(--dim);letter-spacing:.1em">BURRS ACTIVE</span><span class="mono" id="grindPct" style="font-weight:800">0%</span></div>'
+    +'<div style="max-width:24rem"><h3 style="margin:0 0 .4rem">Grinding Coffee Beans</h3><p style="font-size:.75rem;color:#a1a1aa;margin:0">Pulverizing '+esc(state.recipe.beans.toUpperCase())+' beans to a precise <b class="mono" style="color:var(--amber2)">'+state.recipe.grind.toFixed(1)+'</b> grind size setting.</p></div>'
+    +'<div style="width:100%;max-width:28rem;background:var(--panel2);height:.5rem;border-radius:999px;overflow:hidden;border:1px solid #2e2e33"><div id="grindBar" style="height:100%;background:var(--amber);width:0%"></div></div></div>');
+  var progress=0;
+  var iv=setInterval(function(){
+    progress+=2.5;
+    var bar=$('grindBar'), pct=$('grindPct');
+    if(bar) bar.style.width=Math.min(100,progress)+'%';
+    if(pct) pct.textContent=Math.round(Math.min(100,progress))+'%';
+    if(progress>=100){ clearInterval(iv); audioSynth.stopGrinder(); audioSynth.playBeep(660,0.15); sim.step='tamping'; runTamping(); }
+  },100);
+  sim.timers.push(iv);
+}
+function runTamping(){
+  var force=0, holding=null;
+  function draw(){
+    simBody('<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.2rem;padding:1.5rem 0">'
+      +'<div><h3 style="margin:0 0 .4rem">Puck Compaction Phase</h3><p style="font-size:.75rem;color:#a1a1aa;margin:0;max-width:24rem">Apply pressure to pack the ground bed. Baristas target exactly <b class="mono" style="color:var(--emerald2)">15kg</b> of force for a perfect uniform flow.</p></div>'
+      +'<div style="position:relative;width:15rem;height:15rem;display:flex;align-items:center;justify-content:center"><div style="position:absolute;inset:0;border:1px solid var(--line2);border-radius:50%"></div><div style="position:absolute;width:9rem;height:9rem;border:4px solid rgba(16,185,129,.2);border-radius:50%"></div>'
+      +'<button id="tampBtn" style="width:8rem;height:8rem;border-radius:50%;background:var(--panel2);border:3px solid #3f3f46;color:#d4d4d8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem"><span class="mono" style="font-size:.58rem;color:var(--dim);font-weight:800">PRESS &amp; HOLD</span><span class="mono" id="tampForceVal" style="font-size:1.5rem;font-weight:900">0kg</span></button></div>'
+      +'<p class="mono pulse" style="font-size:.62rem;color:var(--dim);margin:0">Press and hold the plunger. Release when it reaches 13kg – 18kg.</p></div>');
+    var btn=$('tampBtn');
+    function press(e){ e.preventDefault(); if(holding) return; holding=setInterval(function(){ force=Math.min(25, force+1.2); sim.tampForce=force; var v=$('tampForceVal'); if(v) v.textContent=Math.round(force)+'kg'; },50); sim.timers.push(holding); }
+    function release(){
+      if(!holding) return; clearInterval(holding); holding=null;
+      sim.tamped=true;
+      var f=force; sim.tampForce=f;
+      audioSynth.playBeep(520,0.2);
+      if(f>=13&&f<=18){ sim.tampResult='perfect'; setRobot('happy',"Wow! A flawless 15kg tamp! You packed that puck with professional precision."); }
+      else if(f<13){ sim.tampResult='loose'; setRobot('strained',"A bit loose on the tamp there. We might see some channeling or fast flow."); }
+      else { sim.tampResult='hard'; setRobot('strained',"Whoa, heavy muscles! You tamped way too hard, which might choke the water flow."); }
+      drawDone(f);
+    }
+    btn.addEventListener('mousedown', press); btn.addEventListener('touchstart', press, {passive:false});
+    window.addEventListener('mouseup', release); window.addEventListener('touchend', release);
+  }
+  function drawDone(f){
+    var res=sim.tampResult;
+    simBody('<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.2rem;padding:1.5rem 0">'
+      +'<div><h3 style="margin:0 0 .4rem">Puck Compaction Phase</h3><p style="font-size:.75rem;color:#a1a1aa;margin:0">Tamp complete.</p></div>'
+      +'<div style="width:8rem;height:8rem;border-radius:50%;background:'+(res==='perfect'?'rgba(6,40,28,.8)':'var(--panel2)')+';border:3px solid '+(res==='perfect'?'var(--emerald2)':'var(--amber)')+';color:'+(res==='perfect'?'var(--emerald2)':'var(--amber2)')+';display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="mono" style="font-size:.55rem;color:#a1a1aa;font-weight:800">TAMP COMPLETE</span><span class="mono" style="font-size:1.5rem;font-weight:900">'+Math.round(f)+'kg</span><span style="font-size:.62rem;font-weight:800;text-transform:uppercase">'+(res==='perfect'?'Perfect Tamp!':res==='loose'?'Under-tamped':'Over-tamped')+'</span></div>'
+      +'<button id="brewGoBtn" class="btn btn-emerald" style="padding:.7rem 1.5rem">INSERT PORTAFILTER &amp; BREW</button></div>');
+    $('brewGoBtn').addEventListener('click', runBrewing);
+  }
+  draw();
+}
+function profilePressure(profile, s, duration){
+  if(profile==='standard'){ if(s<3) return (s/3)*9.2; if(s<24) return 9.0+Math.sin(s)*0.1; return 9.0-((s-24)/4)*1.5; }
+  if(profile==='blooming'){ if(s<3) return 2.0; if(s<10) return 1.0+Math.sin(s)*0.15; if(s<13) return 2.0+((s-10)/3)*6.0; return 8.0-((s-13)/15)*3.5; }
+  if(profile==='pre_infusion'){ if(s<6) return 3.0+Math.sin(s)*0.1; if(s<9) return 3.0+((s-6)/3)*6.0; return 9.0; }
+  if(s<3) return (s/3)*9.0; return 9.0-((s-3)/25)*4.0;
+}
+function runBrewing(){
+  sim.step='brewing';
+  setRobot('focus',"Initializing pump... hot water is hitting the puck now. Let's watch the pressure curve!");
+  audioSynth.startPump();
+  simBody('<div style="display:flex;flex-direction:column;gap:1rem;margin-top:1rem">'
+    +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem">'
+    +'<div class="metric"><div class="mono" style="font-size:.55rem;color:var(--dim)">PRESSURE</div><div class="v mono" style="color:var(--emerald2)"><span id="mPress">0</span> <span style="font-size:.65rem;color:var(--dim)">bar</span></div></div>'
+    +'<div class="metric"><div class="mono" style="font-size:.55rem;color:var(--dim)">FLOW RATE</div><div class="v mono" style="color:var(--amber)"><span id="mFlow">0</span> <span style="font-size:.65rem;color:var(--dim)">ml/s</span></div></div>'
+    +'<div class="metric"><div class="mono" style="font-size:.55rem;color:var(--dim)">TEMPERATURE</div><div class="v mono" style="color:var(--rose)"><span id="mTemp">0</span> <span style="font-size:.65rem;color:var(--dim)">°C</span></div></div>'
+    +'<div class="metric"><div class="mono" style="font-size:.55rem;color:var(--dim)">WEIGHT</div><div class="v mono" style="color:var(--blue)"><span id="mYield">0</span> <span style="font-size:.65rem;color:var(--dim)">g</span></div></div></div>'
+    +'<div style="display:flex;gap:1rem;flex-wrap:wrap"><div style="flex:1;min-width:260px;background:#09090b;border:1px solid var(--line2);border-radius:1rem;padding:1rem"><div style="display:flex;justify-content:space-between;margin-bottom:.6rem"><span style="font-size:.72rem;font-weight:800">◉ Decent Profiling Graph (Live telemetry)</span><span class="mono" style="font-size:.55rem"><span style="color:var(--emerald2)">● Pressure (bar)</span> &nbsp;<span style="color:var(--amber2)">● Flow (ml/s ×3)</span></span></div><canvas id="chart" width="640" height="180"></canvas></div>'
+    +'<div style="width:14rem;max-width:100%;background:rgba(24,24,27,.2);border:1px solid var(--line2);border-radius:1rem;padding:1rem;text-align:center"><span class="mono" style="font-size:.58rem;color:var(--dim);letter-spacing:.08em">CUP SCALE SIMULATOR</span><div class="cup-wrap"><div style="position:absolute;top:0;width:6rem;height:1rem;background:#27272a;border:1px solid #3f3f46;border-radius:.3rem"></div><div id="stream" style="position:absolute;top:1.6rem;width:4px;height:6.5rem;background:#d97706;border-radius:0 0 999px 999px;box-shadow:0 0 10px rgba(245,158,11,.5)" class="hidden"></div><div class="cup"><div id="crema" style="width:100%;height:.9rem;background:rgba(245,158,11,.7);opacity:0"></div><div id="coffeeFill" style="width:100%;background:rgba(69,26,3,.92);height:0%"></div></div></div><div class="mono" style="font-size:1.25rem;font-weight:800"><span id="mTime">0.0</span>s</div><div class="mono" style="font-size:.58rem;color:var(--dim);letter-spacing:.1em">EXTRACTION TIMER</div></div></div></div>');
+  var duration=28, intervalMs=150, elapsed=0, accYield=0;
+  var iv=setInterval(function(){
+    elapsed+=intervalMs/1000; sim.brewTime=elapsed;
+    var tampMult= sim.tampResult==='perfect'?1.0: sim.tampResult==='loose'?1.6:0.65;
+    var grindMult= state.recipe.grind/2.2;
+    var target=profilePressure(state.recipe.profile, elapsed, duration);
+    if(sim.tampResult==='loose'&&elapsed>4) target+=Math.sin(elapsed*4)*0.7;
+    target=Math.max(0.1,target);
+    var resistance=12*grindMult*(1/tampMult);
+    if(elapsed<4) resistance*=2.0; else resistance*=(1-(elapsed/duration)*0.35);
+    var flow=target/resistance; if(elapsed<1.5) flow=0; flow=Math.max(0,flow);
+    accYield+= flow*(intervalMs/1000)*1.05;
+    var dispYield=Math.min(state.recipe.yieldWeight+8, Math.round(accYield*10)/10);
+    var temp=Math.round((state.recipe.temp+Math.sin(elapsed*0.5)*0.3)*10)/10;
+    sim.pressure=Math.round(target*10)/10; sim.flow=Math.round(flow*100)/100; sim.yieldG=dispYield; sim.temp=temp;
+    sim.data.push({time:Math.round(elapsed*10)/10, pressure:sim.pressure, flow:Math.round(flow*3*10)/10, yieldG:dispYield});
+    var el;
+    if(el=$('mPress')) el.textContent=sim.pressure;
+    if(el=$('mFlow')) el.textContent=sim.flow;
+    if(el=$('mTemp')) el.textContent=temp;
+    if(el=$('mYield')) el.textContent=dispYield;
+    if(el=$('mTime')) el.textContent=elapsed.toFixed(1);
+    var fill=Math.min(100,(dispYield/state.recipe.yieldWeight)*100);
+    if(el=$('coffeeFill')) el.style.height=(fill*0.8)+'%';
+    if(el=$('crema')) el.style.opacity= fill>5? '1':'0';
+    if(el=$('stream')) el.classList.toggle('hidden', !(flow>0));
+    drawChart();
+    if(dispYield>=state.recipe.yieldWeight||elapsed>=duration){
+      clearInterval(iv); audioSynth.stopPump();
+      var isMilk=['macchiato','cappuccino','latte','flat_white'].indexOf(state.selectedDrink)>=0;
+      if(isMilk){
+        setRobot('cleaning',"Shot completed! Now frothing silky, microfoam milk with the steam wand. Hiss-s-s!");
+        audioSynth.startSteam();
+        var to=setTimeout(function(){ audioSynth.stopSteam(); audioSynth.playBeep(880,0.4); sim.step='finished'; generateReport(dispYield, elapsed); },3000);
+        sim.timers.push(to);
+      } else { audioSynth.playBeep(880,0.4); sim.step='finished'; generateReport(dispYield, elapsed); }
+    }
+  }, intervalMs);
+  sim.timers.push(iv);
+}
+function drawChart(){
+  var c=$('chart'); if(!c) return; var ctx=c.getContext('2d'); var W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='#18181b'; ctx.lineWidth=1;
+  for(var g=0;g<=4;g++){ var y=H-18-(g*(H-30)/4); ctx.beginPath(); ctx.moveTo(34,y); ctx.lineTo(W-6,y); ctx.stroke(); }
+  ctx.fillStyle='#52525b'; ctx.font='9px monospace';
+  [0,3,6,9,12].forEach(function(v,i){ ctx.fillText(String(v), 8, H-15-(i*(H-30)/4)); });
+  function plot(key,color,fill){
+    if(sim.data.length<2) return;
+    ctx.beginPath();
+    sim.data.forEach(function(p,i){ var x=34+(p.time/28)*(W-44), y=H-18-(Math.min(12,p[key])/12)*(H-30); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    ctx.strokeStyle=color; ctx.lineWidth=2; ctx.stroke();
+    if(fill){ ctx.lineTo(34+(sim.data[sim.data.length-1].time/28)*(W-44), H-18); ctx.lineTo(34,H-18); ctx.closePath(); ctx.fillStyle=fill; ctx.fill(); }
+  }
+  plot('pressure','#10b981','rgba(16,185,129,.12)');
+  plot('flow','#f59e0b','rgba(245,158,11,.10)');
+}
+function generateReport(finalYield, duration){
+  var score=95, title='Golden Honey Pour', desc='Superb execution! The crema is velvety, the temperature was perfectly stable, and flow rate stayed beautifully in the sweet spot.', status='success';
+  if(sim.tampResult==='loose'){ score-=15; title='Fast Flow / Channeling'; desc='Under-tamping created water channels through the puck, causing a watery, under-extracted espresso shot. Try packing firmer next time.'; status='warning'; }
+  else if(sim.tampResult==='hard'){ score-=10; title='Choked Puck / Slow Drip'; desc='Over-tamping over-compacted the coffee bed, forcing the pump to strain. This resulted in slight over-extraction with bitter notes.'; status='warning'; }
+  if(state.recipe.grind<1.5){ score-=15; title='Extremely Over-Extracted'; desc='The grind was too fine (Turkish levels), choking the portafilter entirely. The shot is highly bitter, dark, and hollow.'; status='danger'; }
+  else if(state.recipe.grind>3.0){ score-=20; title='Sour / Under-Extracted Runaway'; desc='The grind was too coarse. Water rushed right through the coffee without extracting the sweet oils. Tastes highly sour and grassy.'; status='danger'; }
+  sim.report={score:score,title:title,description:desc,status:status};
+  setRobot(status==='success'?'happy':'strained', status==='success' ? "Yum! That shot looks incredible! Perfect golden crema. I'm proud of your barista skills." : "Shot completed. It scored a "+score+"/100. Looks like we got some "+title.toLowerCase()+". Tap 'Ask Barista Bot' below if you want diagnostic help!");
+  var color= status==='success'?'var(--emerald)':status==='warning'?'var(--amber)':'var(--rose2)';
+  var avgFlow= sim.data.length? (sim.data.reduce(function(a,p){return a+p.flow/3;},0)/sim.data.length).toFixed(1):'0.0';
+  var circ=2*Math.PI*15.9155;
+  simBody('<div style="display:flex;flex-direction:column;gap:1.2rem;padding:1rem 0">'
+    +'<div style="background:rgba(24,24,27,.3);border:1px solid var(--line2);border-radius:1rem;padding:1.2rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap">'
+    +'<div style="position:relative;width:7rem;height:7rem;flex:none"><svg viewBox="0 0 36 36" style="width:100%;height:100%;transform:rotate(-90deg)"><path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#27272a" stroke-width="3"/><path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="'+(status==='success'?'#10b981':status==='warning'?'#f59e0b':'#f43f5e')+'" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="'+(score/100*circ)+' '+circ+'"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="mono" style="font-size:1.7rem;font-weight:900">'+score+'</span><span style="font-size:.5rem;color:var(--dim);font-weight:800">SCORE</span></div></div>'
+    +'<div style="flex:1;min-width:220px"><span class="pill" style="color:'+color+';border-color:'+color+'">'+esc(title.toUpperCase())+'</span> <span class="mono" style="font-size:.68rem;color:var(--dim)">Extracted in '+duration.toFixed(1)+'s at '+state.recipe.temp+'°C</span><h3 style="margin:.5rem 0 .3rem">Analytical Brewing Report</h3><p style="font-size:.75rem;color:#a1a1aa;line-height:1.6;margin:0">'+esc(desc)+'</p></div></div>'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;background:#09090b;border:1px solid var(--line2);border-radius:.8rem;padding:1rem;text-align:center"><div><div class="mono" style="font-size:.55rem;color:var(--dim)">YIELD RATIO</div><div style="font-weight:800;margin-top:.25rem">1:2.0</div><div style="font-size:.55rem;color:var(--dim)">18g in / '+finalYield+'g out</div></div><div style="border-left:1px solid var(--line2);border-right:1px solid var(--line2)"><div class="mono" style="font-size:.55rem;color:var(--dim)">AVE FLOW RATE</div><div style="font-weight:800;margin-top:.25rem">'+avgFlow+' ml/s</div><div style="font-size:.55rem;color:var(--dim)">Liquid velocity</div></div><div><div class="mono" style="font-size:.55rem;color:var(--dim)">PUMP EFFICIENCY</div><div style="font-weight:800;margin-top:.25rem">94%</div><div style="font-size:.55rem;color:var(--dim)">Steady 9-bar load</div></div></div>'
+    +'<div style="display:flex;justify-content:flex-end;border-top:1px solid var(--line2);padding-top:1rem"><button id="acceptShotBtn" class="btn btn-emerald" style="padding:.8rem 1.4rem">ACCEPT &amp; SAVE SHOT DATA</button></div></div>');
+  var ab=$('abortBtn'); if(ab) ab.classList.add('hidden');
+  $('acceptShotBtn').addEventListener('click', function(){ finishBrew(finalYield); });
+}
+
+/* ============ BARISTA CHAT — built-in recipes, no server needed ============ */
+var QUICK_PROMPTS=[
+  "My shot is sour and flows very fast, how do I fix it?",
+  "Recommend a blooming recipe for Ethiopian Yirgacheffe.",
+  "Give me a sweet, low-acidity espresso profile for Sumatran.",
+  "What is the best pressure profile for a rich, heavy Cappuccino?"
+];
+function cannedReply(text){
+  var s=text.toLowerCase();
+  function has(){ for(var i=0;i<arguments.length;i++){ if(s.indexOf(arguments[i])>=0) return true; } return false; }
+  if(has('sour','fast','thin','acid') && !has('sumatran')){
+    return { text:"Meow — classic under-extraction! A sour, fast shot means hot water rushed through without dissolving the sweet oils: the puck offered too little resistance. Grind finer (try 1.9), raise the temperature to 94°C to extract more sugars, tamp to a firm, level 15kg, and aim for the full 36g yield. That slows the flow and balances the acidity — purr-fect fix!", recipe:{name:'Sour Shot Rescue', beans:'colombian', grind:1.9, temp:94, yieldWeight:36, profile:'pre_infusion'} };
+  }
+  if(has('bitter','burnt','harsh','slow','chok')){
+    return { text:"That bitterness is over-extraction, friend. The water sat in the puck too long and pulled out harsh, ashy compounds. Grind a touch coarser (2.6), drop the temperature to 91°C, and use the Pressure Decay profile so the second half of the shot eases off. Shorter, gentler contact = sweeter cup.", recipe:{name:'Bitter Shot Rescue', beans:'colombian', grind:2.6, temp:91, yieldWeight:34, profile:'pressure_drop'} };
+  }
+  if(has('ethiopian','yirgacheffe','bloom','floral','light roast')){
+    return { text:"Ethiopian Yirgacheffe loves a Blooming profile! A gentle 2-bar pre-infusion with a 10-second bloom lets the light roast degas, then a ramp to 8 bar coaxes out jasmine and lemon-zest notes without harshness. Grind 2.4, brew at 94°C, and pull 40g for a bright, tea-like sweetness.", recipe:{name:'Yirgacheffe Bloom', beans:'ethiopian', grind:2.4, temp:94, yieldWeight:40, profile:'blooming'} };
+  }
+  if(has('sumatran','low-acid','low acidity','sweet','earthy','dark')){
+    return { text:"For Sumatran Mandheling, lean into its natural low acidity and heavy body. A standard flat 9-bar profile at 92°C with a fine 2.0 grind gives you cedar, dark chocolate, and syrupy sweetness. Keep the yield at 38g so the body stays thick and comforting.", recipe:{name:'Sumatran Sweet Body', beans:'sumatran', grind:2.0, temp:92, yieldWeight:38, profile:'standard'} };
+  }
+  if(has('cappuccino','latte','milk','flat white','macchiato')){
+    return { text:"For a rich, heavy milk drink you want a syrupy, concentrated base that punches through steamed milk. Use Sumatran beans at a fine 2.0 grind, 92°C, flat 9-bar, and a 38g yield — that dense shot plus velvety microfoam is café-level cappuccino territory.", recipe:{name:'Rich Cappuccino Base', beans:'sumatran', grind:2.0, temp:92, yieldWeight:38, profile:'standard'} };
+  }
+  if(has('decaf','caffeine','night','evening')){
+    return { text:"Swiss Water Decaf can still taste wonderful! It extracts a little faster than regular beans, so grind slightly finer (2.1), keep 93°C, and use Slayer pre-infusion for extra sweetness — smooth brown sugar and toasted pecan, zero jitters.", recipe:{name:'Evening Decaf Sweet', beans:'decaf', grind:2.1, temp:93, yieldWeight:36, profile:'pre_infusion'} };
+  }
+  if(has('channel','uneven','spurting','tamp')){
+    return { text:"Channeling is a puck-prep problem: water found a weak crack and rushed through it, leaving the rest under-extracted. Distribute the grounds evenly, tamp perfectly level at 13–18kg (the simulator's green zone), and try the Slayer pre-infusion profile — gentle saturation seals small cracks before full pressure hits.", recipe:{name:'Anti-Channeling Profile', beans:'colombian', grind:2.2, temp:93, yieldWeight:36, profile:'pre_infusion'} };
+  }
+  if(has('recipe','recommend','suggest','best','profile')){
+    return { text:"Here's my house recommendation: the classic Standard Double Espresso. 18g in, 36g out at 93°C, grind 2.2, flat 9-bar with Colombian Supremo. Balanced caramel sweetness, toasted almond, and a clean chocolate finish — the recipe I judge every other shot against!", recipe:{name:'Standard Double Espresso', beans:'colombian', grind:2.2, temp:93, yieldWeight:36, profile:'standard'} };
+  }
+  if(has('hello','hi','hey','meow')){
+    return { text:"Meow-hello! Wonderful to see you at the bar. Ask me to fix a sour or bitter shot, recommend a recipe for Ethiopian, Colombian, Sumatran or Decaf beans, or tap one of the suggested questions and I'll dial in a profile you can load straight onto the machine." };
+  }
+  return { text:"Great question! As an expert cat barista, I highly recommend standardizing your extraction: 18g in, 36g out at 93°C, grinding fine (setting 2.2) with a flat 9-bar pressure profile for Colombian coffee. Tell me if your shot tastes sour, bitter, or flows too fast or slow, and I'll fine-tune it further. It will be purr-fect!", recipe:{name:'Standard Double Espresso', beans:'colombian', grind:2.2, temp:93, yieldWeight:36, profile:'standard'} };
+}
+function sendChat(text){
+  text=(text||'').trim(); if(!text||state.isGenerating) return;
+  state.chatHistory.push({id:'u'+Date.now(), role:'user', text:text, timestamp:new Date().toISOString()});
+  state.isGenerating=true;
+  setRobot('talking',"Thinking... processing coffee extraction science in my kitty brain.");
+  renderChat();
+  /* Built-in barista brain: answers locally from the recipe book — no server, never hangs. */
+  setTimeout(function(){
+    var reply=cannedReply(text);
+    state.chatHistory.push({id:'a'+Date.now(), role:'assistant', text:reply.text, recipe:reply.recipe, timestamp:new Date().toISOString()});
+    state.isGenerating=false;
+    setRobot(reply.recipe?'happy':'idle', reply.text.length>80? reply.text.substring(0,80)+'…':reply.text);
+    renderChat();
+  }, 900);
+}
+function renderChat(){
+  var host=$('pane-chat');
+  var msgs=state.chatHistory.map(function(m){
+    var isBot=m.role==='assistant';
+    var recipeCard='';
+    if(isBot&&m.recipe){
+      var rc=m.recipe;
+      recipeCard='<div style="margin-top:.8rem;padding-top:.8rem;border-top:1px solid rgba(255,255,255,.08)"><div style="font-size:.6rem;font-weight:800;color:var(--amber2)">✦ RECIPE RECOMMENDATION</div>'
+      +'<div class="mono" style="background:#09090b;border:1px solid #2e2e33;border-radius:.7rem;padding:.7rem;display:grid;grid-template-columns:1fr 1fr;gap:.4rem .8rem;font-size:.62rem;margin-top:.5rem">'
+      +'<span><span style="color:var(--dim);display:block">BEANS:</span><b>'+esc(rc.beans.toUpperCase())+'</b></span>'
+      +'<span><span style="color:var(--dim);display:block">GRIND SIZE:</span><b style="color:var(--amber2)">'+Number(rc.grind).toFixed(1)+'</b></span>'
+      +'<span><span style="color:var(--dim);display:block">TEMP:</span><b style="color:var(--rose)">'+rc.temp+'°C</b></span>'
+      +'<span><span style="color:var(--dim);display:block">YIELD WEIGHT:</span><b style="color:var(--blue)">'+rc.yieldWeight+'g</b></span>'
+      +'<span style="grid-column:1/-1;border-top:1px solid var(--line2);padding-top:.35rem"><span style="color:var(--dim);display:block">PRESSURE PROFILE:</span><b style="color:var(--emerald2)">'+esc(rc.profile.toUpperCase())+'</b></span></div>'
+      +'<button class="btn btn-amber apply-recipe" data-recipe=\''+esc(JSON.stringify(rc))+'\' style="width:100%;margin-top:.6rem">LOAD RECIPE TO MACHINE →</button></div>';
+    }
+    return '<div class="'+(isBot?'msg-bot':'msg-user')+'"><span class="mono" style="font-size:.55rem;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;padding:0 .25rem">'+(isBot?'Barista Bot':'You')+'</span><div class="'+(isBot?'bubble-bot':'bubble-user')+'">'+esc(m.text)+recipeCard+'</div><span class="mono" style="font-size:.52rem;color:#3f3f46;padding:0 .25rem">'+new Date(m.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'</span></div>';
+  }).join('');
+  var quick=QUICK_PROMPTS.map(function(q){ return '<button class="btn quick-prompt" style="text-align:left;font-size:.62rem;font-weight:500;color:#a1a1aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-q="'+esc(q)+'">'+esc(q)+'</button>'; }).join('');
+  host.innerHTML='<div class="card" style="display:flex;flex-direction:column;height:100%">'
+    +'<div style="border-bottom:1px solid var(--line2);padding-bottom:1rem;margin-bottom:1rem"><h2>✦ AI Barista Companion</h2><p class="sub" style="margin:.25rem 0 0">Ask Barista Bot for recipes, diagnostics, and brew tuning. Answers come from the built-in recipe book on this device.</p></div>'
+    +'<div class="chat-scroll" id="chatScroll">'+msgs+(state.isGenerating?'<div class="msg-bot"><span class="mono" style="font-size:.55rem;letter-spacing:.12em;color:var(--dim)">BARISTA BOT</span><br><span class="typing"><span></span><span></span><span></span></span></div>':'')+'</div>'
+    +'<div style="border-top:1px solid rgba(39,39,42,.6);padding-top:.8rem;margin-top:.8rem"><span class="mono" style="font-size:.55rem;color:var(--dim);text-transform:uppercase;display:block;margin-bottom:.4rem">Suggested Questions</span><div class="grid2">'+quick+'</div></div>'
+    +'<div style="border-top:1px solid var(--line2);padding-top:1rem;margin-top:.6rem;display:flex;gap:.5rem"><input type="text" id="chatInput" placeholder="Ask Barista Bot about brewing..." '+(state.isGenerating?'disabled':'')+' style="flex:1"><button id="chatSend" class="btn btn-emerald" style="padding:.6rem 1rem" aria-label="Send message">➤</button></div>'
+    +'</div>';
+  var sc=$('chatScroll'); if(sc) sc.scrollTop=sc.scrollHeight;
+  host.querySelectorAll('.quick-prompt').forEach(function(b){ b.addEventListener('click', function(){ audioSynth.playBeep(600,0.1); sendChat(b.getAttribute('data-q')); }); });
+  host.querySelectorAll('.apply-recipe').forEach(function(b){ b.addEventListener('click', function(){
+    var rc=JSON.parse(b.getAttribute('data-recipe'));
+    state.recipe={name:rc.name,beans:rc.beans,grind:rc.grind,temp:rc.temp,yieldWeight:rc.yieldWeight,profile:rc.profile};
+    state.selectedDrink='custom'; audioSynth.playBeep(784,0.2);
+    setRobot('happy',"Loaded '"+rc.name+"' parameters into the controller! Press START EXTRACTION when ready.");
+    renderStats(); switchTab('brew'); toast('Recipe loaded: '+rc.name);
+  });});
+  var inp=$('chatInput'), snd=$('chatSend');
+  function go(){ var v=inp.value; inp.value=''; audioSynth.playBeep(600,0.1); sendChat(v); }
+  if(snd) snd.addEventListener('click', go);
+  if(inp) inp.addEventListener('keydown', function(e){ if(e.key==='Enter') go(); });
+}
+
+/* ============ MAINTENANCE (ported from Maintenance.tsx) ============ */
+var maintBusy=null;
+function gaugeBar(pct,color){ return '<div style="width:100%;background:#09090b;height:5rem;border-radius:.7rem;border:1px solid var(--line2);position:relative;overflow:hidden;margin:.7rem 0"><div style="position:absolute;left:0;right:0;bottom:0;height:'+pct+'%;background:'+color+';opacity:.75"></div></div>'; }
+function renderMaintenance(){
+  var host=$('pane-maintenance'); if(!host) return;
+  var beanOpts=[['colombian','Colombian Supremo'],['ethiopian','Ethiopian Yirgacheffe'],['sumatran','Sumatran Mandheling'],['decaf','Swiss Water Decaf']].map(function(o){ return '<option value="'+o[0]+'"'+(state.currentBeans===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('');
+  host.innerHTML='<div class="card" style="position:relative">'
+    +'<h2>⚙ Maintenance Panel &amp; Calibration</h2><p class="sub" style="margin:.25rem 0 1.2rem">Monitor consumables, flush hydraulics, and descale heating elements.</p>'
+    +(maintBusy? '<div style="position:absolute;inset:0;background:rgba(0,0,0,.85);z-index:5;border-radius:1.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5rem;gap:.8rem"><div class="spin" style="width:3rem;height:3rem;border:4px solid #27272a;border-top-color:var(--emerald);border-radius:50%"></div><h3 style="margin:0;text-transform:uppercase;letter-spacing:.05em;font-size:.9rem">'+(maintBusy==='flushing'?'Grouphead Flush Active':maintBusy==='purging'?'Steam Wand Purging':'Descaling Boiler...')+'</h3><p style="font-size:.72rem;color:#a1a1aa;max-width:20rem;margin:0">'+(maintBusy==='flushing'?'Pumping 93°C pressurized water through the portafilter shower screen…':maintBusy==='purging'?'Blasting super-heated dry steam through the steel wand nozzle…':'Dissolving calcium carbonate scale from the heating element…')+'</p></div>':'')
+    +'<div class="grid2">'
+    +'<div style="background:rgba(24,24,27,.4);border:1px solid var(--line2);border-radius:1rem;padding:1rem"><div style="display:flex;justify-content:space-between"><span style="font-size:.75rem;font-weight:800">💧 Water Tank</span><span class="mono" style="font-weight:900;color:'+(state.waterLevel<20?'var(--rose)':'var(--blue)')+'">'+state.waterLevel+'%</span></div>'+gaugeBar(state.waterLevel,'linear-gradient(0deg,#2563eb,#60a5fa)')+'<button id="refillWaterBtn" class="btn" style="width:100%">Refill Water</button></div>'
+    +'<div style="background:rgba(24,24,27,.4);border:1px solid var(--line2);border-radius:1rem;padding:1rem"><div style="display:flex;justify-content:space-between"><span style="font-size:.75rem;font-weight:800">☕ Beans Hopper</span><span class="mono" style="font-weight:900;color:'+(state.beansLevel<20?'var(--rose)':'var(--amber2)')+'">'+state.beansLevel+'%</span></div><label style="font-size:.6rem;color:var(--dim);font-weight:800;text-transform:uppercase;display:block;margin:.6rem 0 .3rem">Origin to Fill</label><select id="refillBeanSel">'+beanOpts+'</select><button id="refillBeansBtn" class="btn" style="width:100%;margin-top:.6rem">Refill Beans</button></div>'
+    +'</div>'
+    +'<div class="grid2" style="margin-top:1rem">'
+    +'<div style="background:rgba(24,24,27,.3);border:1px solid var(--line2);border-radius:1rem;padding:.9rem;display:flex;justify-content:space-between;align-items:center"><div><span style="font-size:.6rem;color:var(--dim);font-weight:800;text-transform:uppercase;display:block">Drip Tray</span><span style="font-size:.85rem;font-weight:800">'+state.dripTrayLevel+'% Full</span><div class="gauge-track" style="width:6rem;margin-top:.3rem"><div style="height:100%;background:#52525b;width:'+state.dripTrayLevel+'%"></div></div></div><button id="emptyTrayBtn" class="btn" aria-label="Empty drip tray">🗑</button></div>'
+    +'<div style="background:rgba(24,24,27,.3);border:1px solid var(--line2);border-radius:1rem;padding:.9rem"><span style="font-size:.6rem;color:var(--dim);font-weight:800;text-transform:uppercase;display:block">Boiler Health</span><span style="font-size:.85rem;font-weight:800">'+state.descalingHealth+'% Clean</span><div class="gauge-track" style="width:6rem;margin-top:.3rem"><div style="height:100%;background:'+(state.descalingHealth<40?'var(--rose2)':'var(--emerald)')+';width:'+state.descalingHealth+'%"></div></div></div>'
+    +'</div>'
+    +'<div class="divider" style="margin-top:1.2rem;padding-top:1rem"><h3 style="font-size:.7rem;color:#a1a1aa;text-transform:uppercase;letter-spacing:.05em;margin:0 0 .7rem">Flush &amp; Purge Routines</h3>'
+    +'<div class="grid2"><button id="flushBtn" class="btn" style="text-align:left;padding:.8rem"><b style="display:block;font-size:.75rem">↻ Flush Grouphead</b><span style="font-size:.58rem;color:var(--dim)">Clear shower screen residues.</span></button>'
+    +'<button id="purgeBtn" class="btn" style="text-align:left;padding:.8rem"><b style="display:block;font-size:.75rem">≋ Purge Steam Wand</b><span style="font-size:.58rem;color:var(--dim)">Blow boiler water out of nozzle.</span></button></div>'
+    +'<button id="descaleBtn" class="btn" style="width:100%;margin-top:.7rem;border-style:dashed">⚙ Perform Descaling &amp; Decalcification Cycle</button></div>'
+    +'</div>';
+  $('refillWaterBtn').addEventListener('click', function(){ state.waterLevel=100; audioSynth.playBeep(520,0.1); setRobot('happy',"Ah, thank you for the fresh water! Pure filtered water is key for great coffee extraction."); renderMaintenance(); if(!state.isBrewing) renderBrew(); });
+  $('refillBeansBtn').addEventListener('click', function(){ var b=$('refillBeanSel').value; state.currentBeans=b; state.beansLevel=100; audioSynth.playBeep(520,0.1); setRobot('happy',"Hopper refilled with premium "+b.toUpperCase()+" beans. Get ready for some fantastic aromas!"); renderMaintenance(); if(!state.isBrewing) renderBrew(); });
+  $('emptyTrayBtn').addEventListener('click', function(){ state.dripTrayLevel=0; audioSynth.playBeep(440,0.15); setRobot('happy',"Wastewater drip tray emptied. Clean and dry again."); renderMaintenance(); });
+  $('flushBtn').addEventListener('click', function(){ if(maintBusy) return; maintBusy='flushing'; setRobot('cleaning',"Flushing the shower screen with 93°C water to clear old coffee grounds and oils."); audioSynth.startPump(); renderMaintenance(); setTimeout(function(){ audioSynth.stopPump(); audioSynth.playBeep(600,0.2); maintBusy=null; setRobot('happy',"Grouphead flushed clean! We are ready for fresh espresso extractions."); renderMaintenance(); },4000); });
+  $('purgeBtn').addEventListener('click', function(){ if(maintBusy) return; maintBusy='purging'; setRobot('cleaning',"Purging condensation from the steam wand. Blowing hot steam out now!"); audioSynth.startSteam(); renderMaintenance(); setTimeout(function(){ audioSynth.stopSteam(); audioSynth.playBeep(600,0.2); maintBusy=null; setRobot('happy',"Steam wand purged and clean. Nice dry steam ready for texturing milk."); renderMaintenance(); },3000); });
+  $('descaleBtn').addEventListener('click', function(){ if(maintBusy) return; maintBusy='descaling'; setRobot('cleaning',"Running professional descaling acid cycle to clear scale buildup in the copper boiler."); audioSynth.startPump(); renderMaintenance(); setTimeout(function(){ audioSynth.stopPump(); audioSynth.playBeep(660,0.3); state.descalingHealth=100; maintBusy=null; setRobot('happy',"Descaling cycle completed! Boiler calcium deposits dissolved."); renderMaintenance(); },5000); });
+}
+
+/* ============ HARDWARE LINK (ported from HardwareLink.tsx — all simulated locally) ============ */
+var hw={method:'webhook', webhookUrl:'http://192.168.1.140/api/brew', webhookMethod:'POST', webhookLogs:[], webhookStatus:null, testing:false,
+  serialConnected:false, serialLogs:[], serialTimer:null,
+  bleScanning:false, bleConnected:false, bleDevices:[], bleLog:[],
+  mqttBroker:'mqtt://broker.hivemq.com', mqttTopic:'espresso/machine/command', mqttPayload:null, mqttConnected:false};
+var ARDUINO_CODE='/* ESP32 Coffee Controller - JSON Serial Interface */\n#include <ArduinoJson.h>\n\nconst int PUMP_RELAY_PIN = 23;\nconst int BOILER_RELAY_PIN = 22;\nconst int GRINDER_MOTOR_PIN = 21;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PUMP_RELAY_PIN, OUTPUT);\n  pinMode(BOILER_RELAY_PIN, OUTPUT);\n  pinMode(GRINDER_MOTOR_PIN, OUTPUT);\n  digitalWrite(PUMP_RELAY_PIN, LOW);\n  digitalWrite(BOILER_RELAY_PIN, LOW);\n  digitalWrite(GRINDER_MOTOR_PIN, LOW);\n}\n\nvoid loop() {\n  if (Serial.available()) {\n    StaticJsonDocument<512> doc;\n    DeserializationError error = deserializeJson(doc, Serial);\n    if (!error) {\n      String action = doc["action"];\n      if (action == "load_profile") {\n        float grind = doc["grind"];\n        int targetTemp = doc["temp"];\n        int targetG = doc["target_g"];\n        calibrateBoiler(targetTemp);\n        Serial.println("{\\"status\\":\\"profile_queued\\",\\"success\\":true}");\n      }\n    }\n  }\n}';
+var FASTAPI_CODE='# ESP32 Webhook API Server (MicroPython)\nfrom machine import Pin\nimport ujson\nimport usocket as socket\n\nboiler = Pin(22, Pin.OUT)\npump = Pin(23, Pin.OUT)\ns = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\ns.bind(("", 80))\ns.listen(5)\nprint("Espresso hardware Webhook server running at http://192.168.1.140")\nwhile True:\n    conn, addr = s.accept()\n    request = conn.recv(1024).decode("utf-8")\n    if "POST /api/brew" in request:\n        body = request.split("\\r\\n\\r\\n")[-1]\n        data = ujson.loads(body)\n        recipe = data["recipe"]\n        print("LOADING NEW RECIPE:", recipe["name"])\n        response = "HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\n\\r\\n{\\"connected\\":true,\\"recipe_loaded\\":true}"\n        conn.send(response)\n    conn.close()';
+var NODERED_CODE='[\n  { "id": "mqtt_coffee_sub", "type": "mqtt in", "name": "Listen to Espresso Recipes", "topic": "espresso/machine/command", "wires": [["parse_payload"]] },\n  { "id": "parse_payload", "type": "function", "name": "Format Relays", "func": "var data = JSON.parse(msg.payload); msg.payload = { temp: data.data.target_temp, grind: data.data.grind_size }; return msg;", "wires": [["rpi_gpio_out"]] }\n]';
+function ts(){ return new Date().toLocaleTimeString(); }
+function copyText(txt, label){ if(navigator.clipboard) navigator.clipboard.writeText(txt); audioSynth.playBeep(800,0.08); toast((label||'Code')+' copied to clipboard'); }
+function renderLink(){
+  var host=$('pane-link'); var r=state.recipe;
+  var methods=[['webhook','🌐 Wi-Fi Webhook'],['serial','🔌 Web Serial'],['ble','📶 Bluetooth BLE'],['mqtt','⚡ MQTT Broker']];
+  var pills=methods.map(function(m){ return '<button data-hw="'+m[0]+'" class="btn" style="'+(hw.method===m[0]?'background:#27272a;color:#fff':'background:transparent;color:var(--dim);border-color:transparent')+'">'+m[1]+'</button>'; }).join('');
+  var left='';
+  if(hw.method==='webhook'){
+    left='<div><span class="pill" style="color:var(--blue);border-color:rgba(96,165,250,.3);background:rgba(23,37,84,.4)">Local Wi-Fi Network API</span> <span style="font-size:.68rem;color:var(--dim)">Recommended for MicroPython / NodeMCU</span>'
+    +'<p style="font-size:.75rem;color:#a1a1aa;line-height:1.6">By making web requests over your local network, your smart espresso controller can push recipes directly to microcontrollers hosting micro-webservers inside your Gaggia, Silvia, or custom espresso machine.</p>'
+    +'<div style="background:rgba(24,24,27,.3);border:1px solid var(--line2);border-radius:1rem;padding:1rem"><span class="mono" style="font-size:.6rem;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.6rem">Configure Connection Endpoint</span>'
+    +'<div style="display:grid;grid-template-columns:5rem 1fr;gap:.5rem"><select id="whMethod"><option'+(hw.webhookMethod==='POST'?' selected':'')+'>POST</option><option'+(hw.webhookMethod==='GET'?' selected':'')+'>GET</option></select><input type="text" id="whUrl" class="mono" value="'+esc(hw.webhookUrl)+'"></div>'
+    +'<div class="mono" style="background:#09090b;border:1px solid var(--line2);border-radius:.7rem;padding:.6rem;font-size:.62rem;color:#a1a1aa;margin-top:.7rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem"><span>Payload Recipe: <b style="color:#fff">'+esc(r.name)+'</b></span><span>Target Temp: <b style="color:var(--rose)">'+r.temp+'°C</b></span></div></div>'
+    +'<button id="whTest" class="btn btn-blue" style="width:100%;margin-top:1rem;padding:.8rem" '+(hw.testing?'disabled':'')+'>'+(hw.testing?'⟳ SENDING PAYLOAD…':'▶ TEST WEBHOOK LOCAL BRIDGE')+'</button>'
+    +(hw.webhookStatus? '<div style="margin-top:.7rem;padding:.7rem;border-radius:.7rem;border:1px solid '+(hw.webhookStatus.ok?'rgba(16,185,129,.3);background:rgba(6,40,28,.2);color:var(--emerald2)':'rgba(244,63,94,.3);background:rgba(76,5,25,.2);color:var(--rose)')+'"><b style="font-size:.72rem">HTTP Response '+hw.webhookStatus.status+' '+esc(hw.webhookStatus.text)+'</b><div class="mono" style="font-size:.62rem;color:#a1a1aa;margin-top:.2rem">Body: '+esc(hw.webhookStatus.body)+'</div></div>':'')
+    +'<div class="logbox" style="margin-top:.7rem">'+(hw.webhookLogs.length? esc(hw.webhookLogs.join('\n')) : 'No webhook transmissions yet. Simulation — no real machine connected.')+'</div></div>';
+  }
+  if(hw.method==='serial'){
+    left='<div><span class="pill" style="color:var(--amber2);border-color:rgba(245,158,11,.3);background:rgba(69,26,3,.4)">Web Serial API UART</span> <span style="font-size:.68rem;color:var(--dim)">Recommended for USB-to-TTL / Arduino / ESP32</span>'
+    +'<p style="font-size:.75rem;color:#a1a1aa;line-height:1.6">Connect an ESP32 or Arduino board directly to your computer over a USB cable. Using Chrome\'s <b>Web Serial API</b>, this browser window sends instant binary or JSON commands over the physical COM port. (Simulated here — no real machine connected.)</p>'
+    +'<div style="background:rgba(24,24,27,.3);border:1px solid var(--line2);border-radius:1rem;padding:1rem"><div style="display:flex;justify-content:space-between"><span class="mono" style="font-size:.6rem;color:var(--dim);text-transform:uppercase">Serial Status</span><span class="pill" style="color:'+(hw.serialConnected?'var(--amber2)':'var(--dim)')+'">'+(hw.serialConnected?'● PORT ACTIVE':'DISCONNECTED')+'</span></div>'
+    +'<div class="grid2" style="margin-top:.7rem"><div class="mono" style="background:#09090b;padding:.6rem;border-radius:.7rem;border:1px solid var(--line2);font-size:.62rem"><span style="color:var(--faint);display:block;font-size:.55rem">BAUD RATE:</span><b>115200 bps</b></div><div class="mono" style="background:#09090b;padding:.6rem;border-radius:.7rem;border:1px solid var(--line2);font-size:.62rem"><span style="color:var(--faint);display:block;font-size:.55rem">COM PORT SELECT:</span><b>WebUSB Matcher</b></div></div></div>'
+    +'<div class="grid2" style="margin-top:1rem"><button id="serialToggle" class="btn '+(hw.serialConnected?'':'btn-amber')+'" style="padding:.8rem">'+(hw.serialConnected?'DISCONNECT SERIAL':'INITIALIZE WEB SERIAL')+'</button><button id="serialSend" class="btn" '+(hw.serialConnected?'':'disabled')+' style="padding:.8rem">➤ PUSH ACTIVE RECIPE</button></div>'
+    +'<div class="logbox" style="margin-top:.7rem">'+(hw.serialLogs.length? esc(hw.serialLogs.join('\n')) : 'Serial log empty.')+'</div></div>';
+  }
+  if(hw.method==='ble'){
+    var devs=hw.bleDevices.map(function(d){ return '<div class="ble-dev" data-name="'+esc(d.name)+'" style="background:#09090b;border:1px solid #2e2e33;padding:.6rem;border-radius:.7rem;display:flex;justify-content:space-between;font-size:.75rem;cursor:pointer;margin-top:.4rem"><b>📶 '+esc(d.name)+'</b><span class="mono" style="color:var(--purple)">'+d.rssi+' dBm</span></div>'; }).join('');
+    left='<div><span class="pill" style="color:var(--purple);border-color:rgba(192,132,252,.3);background:rgba(59,7,100,.4)">Web Bluetooth Low Energy</span> <span style="font-size:.68rem;color:var(--dim)">Best for wireless Gaggia/Silvia Arduino mods</span>'
+    +'<p style="font-size:.75rem;color:#a1a1aa;line-height:1.6">Using the browser\'s <b>Web Bluetooth API</b>, scan for nearby coffee machines emitting GATT services and write recipe payloads wirelessly. (Simulated here — no real machine connected.)</p>'
+    +'<div style="background:rgba(24,24,27,.3);border:1px solid var(--line2);border-radius:1rem;padding:1rem"><div style="display:flex;justify-content:space-between"><span class="mono" style="font-size:.6rem;color:var(--dim);text-transform:uppercase">BLE Connectivity</span><span class="pill" style="color:'+(hw.bleConnected?'var(--purple)':'var(--dim)')+'">'+(hw.bleConnected?'● BLE CONNECTED':'NOT CONNECTED')+'</span></div>'
+    +(hw.bleScanning? '<div style="text-align:center;padding:1rem"><span class="spin" style="display:inline-block">⟳</span><div class="mono" style="font-size:.6rem;color:var(--dim);margin-top:.4rem">SCANNING RADIO SPECTRUM…</div></div>':'')
+    +(devs? '<span class="mono" style="font-size:.55rem;color:var(--dim);text-transform:uppercase;display:block;margin-top:.6rem">Discovered Devices:</span>'+devs:'')
+    +(!hw.bleScanning&&!hw.bleDevices.length&&!hw.bleConnected? '<div class="mono" style="text-align:center;padding:1rem;background:#09090b;border:1px solid var(--line2);border-radius:.7rem;font-size:.62rem;color:var(--dim);margin-top:.6rem">No active BLE pairing session.</div>':'')
+    +'</div><div class="grid2" style="margin-top:1rem"><button id="bleToggle" class="btn" style="padding:.8rem;background:#a855f7;border-color:#a855f7;color:#09090b;font-weight:800">'+(hw.bleConnected?'DISCONNECT BLE':'SCAN FOR DEVICES')+'</button><button id="bleSend" class="btn" '+(hw.bleConnected?'':'disabled')+' style="padding:.8rem">➤ WRITE RECIPE PACKET</button></div>'
+    +'<div class="logbox" style="margin-top:.7rem">'+(hw.bleLog.length? esc(hw.bleLog.join('\n')) : 'BLE log empty.')+'</div></div>';
+  }
+  if(hw.method==='mqtt'){
+    left='<div><span class="pill" style="color:var(--rose);border-color:rgba(251,113,133,.3);background:rgba(76,5,25,.4)">MQTT Pub/Sub Broker</span> <span style="font-size:.68rem;color:var(--dim)">Best for Node-RED / Home Assistant</span>'
+    +'<p style="font-size:.75rem;color:#a1a1aa;line-height:1.6">Publish recipe payloads to an MQTT topic that your machine\'s controller subscribes to. (Simulated here — no real machine connected.)</p>'
+    +'<div style="background:rgba(24,24,27,.3);border:1px solid var(--line2);border-radius:1rem;padding:1rem;display:flex;flex-direction:column;gap:.6rem"><label style="font-size:.62rem;color:var(--dim);font-weight:800">BROKER URL<input type="text" id="mqttBroker" class="mono" value="'+esc(hw.mqttBroker)+'" style="margin-top:.3rem"></label><label style="font-size:.62rem;color:var(--dim);font-weight:800">TOPIC<input type="text" id="mqttTopic" class="mono" value="'+esc(hw.mqttTopic)+'" style="margin-top:.3rem"></label></div>'
+    +'<button id="mqttTest" class="btn" style="width:100%;margin-top:1rem;padding:.8rem;background:var(--rose2);border-color:var(--rose2);color:#fff;font-weight:800">⚡ '+(hw.mqttConnected?'PUBLISH AGAIN':'CONNECT &amp; PUBLISH RECIPE')+'</button>'
+    +(hw.mqttPayload? '<pre class="code" style="margin-top:.7rem">'+esc(JSON.stringify(hw.mqttPayload,null,2))+'</pre>':'')
+    +'</div>';
+  }
+  var codeTitle= hw.method==='serial' ? 'ESP32 Arduino — JSON Serial Interface' : hw.method==='mqtt' ? 'Node-RED Flow — MQTT Recipe Listener' : 'ESP32 MicroPython — Webhook API Server';
+  var codeBody= hw.method==='serial' ? ARDUINO_CODE : hw.method==='mqtt' ? NODERED_CODE : FASTAPI_CODE;
+  host.innerHTML='<div class="card"><div style="border-bottom:1px solid var(--line2);padding-bottom:1rem;margin-bottom:1rem"><h2>▣ Machine Integration Bridge</h2><p class="sub" style="margin:.25rem 0 0">Connect the AI Barista Controller directly to physical espresso hardware.</p><p style="font-size:.72rem;color:var(--amber2);margin:.5rem 0 0">Simulation — no real machine connected.</p></div>'
+    +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;background:rgba(24,24,27,.4);padding:.3rem;border-radius:1rem;margin-bottom:1.2rem">'+pills+'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr;gap:1.2rem" id="hwGrid">'+left
+    +'<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><span style="font-size:.72rem;font-weight:800">⌨ '+esc(codeTitle)+'</span><button id="copyCodeBtn" class="btn" style="font-size:.65rem">⧉ Copy Code</button></div><pre class="code">'+esc(codeBody)+'</pre><p style="font-size:.65rem;color:var(--dim);line-height:1.6">Flash this reference code to an ESP32/Arduino on your machine, then use the matching bridge on the left to push the active recipe ('+esc(r.name)+').</p></div></div></div>';
+  var grid=$('hwGrid'); if(window.innerWidth>=1100) grid.style.gridTemplateColumns='1fr 1fr';
+  host.querySelectorAll('[data-hw]').forEach(function(b){ b.addEventListener('click', function(){ hw.method=b.getAttribute('data-hw'); audioSynth.playBeep(600,0.05); renderLink(); }); });
+  $('copyCodeBtn').addEventListener('click', function(){ copyText(codeBody, codeTitle); });
+  if(hw.method==='webhook'){
+    $('whUrl').addEventListener('change', function(e){ hw.webhookUrl=e.target.value; });
+    $('whMethod').addEventListener('change', function(e){ hw.webhookMethod=e.target.value; });
+    $('whTest').addEventListener('click', function(){
+      hw.testing=true; hw.webhookStatus=null; audioSynth.playBeep(587,0.1);
+      hw.webhookLogs.unshift('['+ts()+'] Initiating Webhook Proxy transmission…','['+ts()+'] '+hw.webhookMethod+'ing recipe parameters to: '+hw.webhookUrl);
+      renderLink();
+      setTimeout(function(){
+        hw.testing=false;
+        hw.webhookStatus={ok:false, status:502, text:'Simulated — No Device', body:'Simulation only: no request left this browser and no real machine is connected. On a real local network, a 200 OK would confirm the recipe loaded.'};
+        hw.webhookLogs.unshift('['+ts()+'] Simulation complete — no real device was contacted.','['+ts()+'] Hint: connect an ESP32 running the MicroPython code (right) to the same Wi-Fi, then test again on your local network.');
+        audioSynth.playBeep(330,0.25); renderLink();
+      }, 1100);
+    });
+  }
+  if(hw.method==='serial'){
+    $('serialToggle').addEventListener('click', function(){
+      if(hw.serialConnected){ clearInterval(hw.serialTimer); hw.serialConnected=false; hw.serialLogs.unshift('['+ts()+'] Port disconnected.'); audioSynth.playBeep(440,0.15); renderLink(); }
+      else{
+        hw.serialConnected=true; audioSynth.playBeep(659,0.1); setTimeout(function(){audioSynth.playBeep(784,0.12);},100);
+        var t0=ts();
+        hw.serialLogs=['['+t0+'] Requesting WebUSB/USB-UART serial descriptor…','['+t0+'] Device matching VID: 0x10C4 (Silicon Labs CP210x USB-to-UART)…','['+t0+'] Port opened: BaudRate=115200, DataBits=8, Parity=None','['+t0+'] <-- SENT: {"event":"handshake","client":"barista_bot_os_v1.4"}','['+t0+'] --> RECV: {"device":"esp32_espresso_module_v3","boiler_ready":true} (simulated)'];
+        renderLink();
+        hw.serialTimer=setInterval(function(){ var lt=ts(); var rt=(92.5+Math.random()*1.2).toFixed(1); var rb=(Math.random()>0.8? 9.0+(Math.random()-0.5):0.0).toFixed(2); hw.serialLogs.unshift('['+lt+'] --> RECV: {"temp":'+rt+',"pump_bar":'+rb+',"water_flow_ml":0}'); var lb=host.querySelector('.logbox'); if(lb&&hw.method==='serial'&&hw.serialConnected) lb.textContent=hw.serialLogs.join('\n'); },3000);
+      }
+    });
+    var ss=$('serialSend'); if(ss) ss.addEventListener('click', function(){ if(!hw.serialConnected) return; audioSynth.playBeep(880,0.1); var t0=ts(); hw.serialLogs.unshift('['+t0+'] --> RECV: {"status":"profile_queued","success":true}','  { "action": "load_profile", "name": "'+state.recipe.name+'", "grind": '+state.recipe.grind+', "temp": '+state.recipe.temp+', "target_g": '+state.recipe.yieldWeight+', "flow_profile": "'+state.recipe.profile+'" }','['+t0+'] <-- SENT (Recipe Config):'); renderLink(); });
+  }
+  if(hw.method==='ble'){
+    $('bleToggle').addEventListener('click', function(){
+      if(hw.bleConnected){ hw.bleConnected=false; hw.bleLog.unshift('['+ts()+'] Disconnected from ESP32_BARISTA_LE.'); audioSynth.playBeep(440,0.15); renderLink(); }
+      else{ hw.bleScanning=true; hw.bleDevices=[]; audioSynth.playBeep(880,0.1); hw.bleLog=['['+ts()+'] Scanning for GATT Coffee machines with UUID: 0xFFE0…']; renderLink();
+        setTimeout(function(){ hw.bleDevices=[{id:'1',name:'ESP32_BARISTA_LE',rssi:-58},{id:'2',name:'Gaggia_Pro_GATT_v2',rssi:-72},{id:'3',name:'Decent_DE1_Simulator',rssi:-84}]; hw.bleScanning=false; renderLink(); },1500); }
+    });
+    host.querySelectorAll('.ble-dev').forEach(function(d){ d.addEventListener('click', function(){ var name=d.getAttribute('data-name'); hw.bleConnected=true; hw.bleDevices=[]; audioSynth.playBeep(1046,0.15); var t0=ts(); hw.bleLog.unshift('['+t0+'] Connected to '+name,'['+t0+'] Primary Service 0xFFE0 resolved.','['+t0+'] TX Characteristic 0xFFE1 (WRITE/NOTIFY) initialized.','['+t0+'] BLE MTU Negotiated: 512 bytes. Stream is ready!'); renderLink(); }); });
+    var bs=$('bleSend'); if(bs) bs.addEventListener('click', function(){ if(!hw.bleConnected) return; audioSynth.playBeep(880,0.1); var t0=ts(); var hex='52 45 43 50 '+(state.recipe.temp).toString(16)+' '+Math.round(state.recipe.grind*10).toString(16)+' '+(state.recipe.yieldWeight).toString(16); hw.bleLog.unshift('['+t0+'] --> NOTIFY [Char 0xFFE1]: 01 (SUCCESS)','        (Decoded: TEMP='+state.recipe.temp+'°C, GRIND='+state.recipe.grind.toFixed(1)+', YIELD='+state.recipe.yieldWeight+'g)','['+t0+'] <-- WRITE [Char 0xFFE1]: ['+hex.toUpperCase()+']'); renderLink(); });
+  }
+  if(hw.method==='mqtt'){
+    $('mqttBroker').addEventListener('change', function(e){ hw.mqttBroker=e.target.value; });
+    $('mqttTopic').addEventListener('change', function(e){ hw.mqttTopic=e.target.value; });
+    $('mqttTest').addEventListener('click', function(){ hw.mqttConnected=true; audioSynth.playBeep(659,0.1); hw.mqttPayload={topic:hw.mqttTopic, broker:hw.mqttBroker, qos:1, simulated:true, note:'Simulation — no real machine connected; nothing was published.', payload:{command:'push_recipe', origin:'barista_bot_os', data:{recipe_name:state.recipe.name, beans:state.recipe.beans, grind_size:state.recipe.grind, target_temp:state.recipe.temp, yield_g:state.recipe.yieldWeight, pressure_profile:state.recipe.profile}, sent_at:new Date().toISOString()}}; audioSynth.playBeep(880,0.12); renderLink(); });
+  }
+}
+
+/* ============ COFFEE DROP MODAL (ported from CoffeeDropModal.tsx) ============ */
+var drop={step:1, shared:false, address:{street:'742 Evergreen Terrace', city:'San Francisco', state:'CA', zip:'94107', instructions:'Leave at front gate ring bell #4'}, addressSaved:false, blend:'nitro', testActive:false, testTime:60, charCount:0, testCompleted:false, testTimer:null, friendEmail:'', friendInvited:false, claimed:false, tapCount:0, tapTimer:null, unlocked:false,
+  comments:[
+    {id:'1', author:'Elena Vance', handle:'@elena_tech', avatar:'⚡', badge:'Verified 2600 Char Reader', text:'Claimed my 7 coffee delivery package last week! The neural focus is insane. I read 4 books on trading strategies in 2 hours and locked in my first $100k month!', timestamp:'12 mins ago', upvotes:42, userUpvoted:false},
+    {id:'2', author:'Marcus Chen', handle:'@mchen_dev', avatar:'🧠', badge:'6-Step Achiever', text:'The 6-step flow was so smooth. Make sure you actually complete the 60s speed reading test—it literally recalibrates your focus!', timestamp:'45 mins ago', upvotes:29, userUpvoted:false},
+    {id:'3', author:'Dr. Sarah Jenkins', handle:'@jenkins_neuro', avatar:'🔬', badge:'Cognitive Science Lead', text:'The nootropic ratio in these $4 brews triggers peak alpha wave states. It is way more than just espresso—it is pure cognitive acceleration.', timestamp:'2 hours ago', upvotes:88, userUpvoted:false}
+  ], newText:'', authorName:''};
+var SAMPLE_TEXT="The human mind under optimal cognitive stimulation experiences a state of hyper-focused flow, where information processing velocity increases by up to 340%. Standard reading speed averages 200 to 250 words per minute, equivalent to approximately 1,200 characters per minute. However, when specific botanical polyphenol compounds and clean caffeine extract are blended at exact thermodynamic temperatures, neural synaptic latency drops dramatically. This allows the visual cortex to scan, synthesize, and encode up to 2,600 characters every 60 seconds without loss of comprehension. Imagine unlocking the capacity to absorb an entire 300-page business architecture playbook or algorithmic strategy document in under forty minutes. Knowledge acquisition transitions from a slow linear chore into exponential neural downloading. When you compress months of learning into a single focused hour, executing high-value opportunities becomes effortless. You acquire the exact technical blueprint, pitch strategy, and monetization mechanics needed to generate your first $100,000 revenue milestone on that very same day. This isn't just coffee—it is an engineered cognitive accelerant. By sharing this post forward, you activate your 7-day delivery reservation for your exact physical location, opening the direct pathway through 6 precise steps to unlock your weekly supply. Step 1 activates your network pulse. Step 2 pins your physical coordinates for precision courier drops. Step 3 customizes your nootropic roasting matrix. Step 4 verifies your neural throughput. Step 5 links your peer network. Step 6 claims your 7x weekly supply for absolute zero cost.";
+var BLENDS={ nitro:{name:'Nitro Focus Blend', desc:'Cold-steeped, nitrogen-charged, maximum cognitive drive.'}, dark:{name:'Midnight Dark Roast', desc:'Bold Sumatran-style body, low acidity, deep focus.'}, velocity:{name:'Velocity Light Roast', desc:'Bright Ethiopian-style, floral, fast clarity.'} };
+function openDrop(){ audioSynth.playBeep(900,0.12); renderDrop(); $('dropModal').classList.remove('hidden'); }
+function closeDrop(){ audioSynth.playBeep(400,0.08); $('dropModal').classList.add('hidden'); if(drop.testTimer){ clearInterval(drop.testTimer); drop.testTimer=null; drop.testActive=false; } }
+function renderDrop(){
+  var host=$('dropModal'); var s=drop.step;
+  var steps=['Share','Address','Blend','Speed Test','Invite','Claim'];
+  var dots=steps.map(function(lbl,i){ var n=i+1; var cls= n<s?'done': n===s?'now':''; return '<div style="display:flex;flex-direction:column;align-items:center;gap:.25rem;flex:1"><span class="stepdot '+cls+'">'+(n<s?'✓':n)+'</span><span style="font-size:.55rem;color:var(--dim)" class="mono">'+lbl.toUpperCase()+'</span></div>'+(n<6?'<div style="flex:1;height:2px;background:'+(n<s?'var(--emerald)':'#27272a')+';margin-top:1rem"></div>':''); }).join('');
+  var body='';
+  if(s===1){ body='<h3 style="margin:.2rem 0 .5rem">Step 1 — Share the Drop Forward</h3><p style="font-size:.78rem;color:#a1a1aa;line-height:1.6">Share this post forward to activate your 7-day delivery reservation. Sharing copies the claim message to your clipboard.</p><div style="background:#09090b;border:1px solid var(--line2);border-radius:.9rem;padding:1rem;font-size:.75rem;color:#d4d4d8;line-height:1.6">🚀 Claim 7 FREE $4 Hyper-Focus Coffees delivered weekly! Programmed for 2600 char/min super reading focus.</div><button id="dShare" class="btn btn-emerald" style="width:100%;margin-top:1rem;padding:.85rem">'+(drop.shared?'✓ SHARED — CONTINUE BELOW':'↗ SHARE POST FORWARD')+'</button>'+(drop.shared?'<button id="dNext" class="btn" style="width:100%;margin-top:.6rem">Continue to Step 2 →</button>':''); }
+  if(s===2){ body='<h3 style="margin:.2rem 0 .5rem">Step 2 — Pin Your Exact Delivery Address</h3><p style="font-size:.78rem;color:#a1a1aa;line-height:1.6">Precision courier drops need your exact address. (Demo form — nothing is sent anywhere.)</p><div style="display:flex;flex-direction:column;gap:.6rem"><label style="font-size:.65rem;color:var(--dim);font-weight:800">STREET<input type="text" id="dStreet" value="'+esc(drop.address.street)+'" style="margin-top:.3rem"></label><div class="grid3"><label style="font-size:.65rem;color:var(--dim);font-weight:800">CITY<input type="text" id="dCity" value="'+esc(drop.address.city)+'" style="margin-top:.3rem"></label><label style="font-size:.65rem;color:var(--dim);font-weight:800">STATE<input type="text" id="dState" value="'+esc(drop.address.state)+'" style="margin-top:.3rem"></label><label style="font-size:.65rem;color:var(--dim);font-weight:800">ZIP<input type="text" id="dZip" value="'+esc(drop.address.zip)+'" style="margin-top:.3rem"></label></div><label style="font-size:.65rem;color:var(--dim);font-weight:800">DELIVERY INSTRUCTIONS<input type="text" id="dInstr" value="'+esc(drop.address.instructions)+'" style="margin-top:.3rem"></label></div><button id="dSaveAddr" class="btn btn-emerald" style="width:100%;margin-top:1rem;padding:.85rem">'+(drop.addressSaved?'✓ ADDRESS SAVED — CONTINUE':'📍 SAVE EXACT ADDRESS')+'</button>'+(drop.addressSaved?'<button id="dNext" class="btn" style="width:100%;margin-top:.6rem">Continue to Step 3 →</button>':''); }
+  if(s===3){ var bl=Object.keys(BLENDS).map(function(k){ var b=BLENDS[k], act=drop.blend===k; return '<button class="blendbtn" data-blend="'+k+'" style="text-align:left;padding:1rem;border-radius:1rem;border:1px solid '+(act?'rgba(34,211,238,.7)':'#27272a')+';background:'+(act?'rgba(8,47,73,.35)':'rgba(24,24,27,.3)')+';color:#e4e4e7;width:100%"><b style="display:block;font-size:.82rem">'+esc(b.name)+'</b><span style="font-size:.68rem;color:#a1a1aa">'+esc(b.desc)+'</span></button>'; }).join(''); body='<h3 style="margin:.2rem 0 .5rem">Step 3 — Customize Your Roasting Matrix</h3><p style="font-size:.78rem;color:#a1a1aa;line-height:1.6">Pick the blend for your weekly 7-coffee supply.</p><div style="display:flex;flex-direction:column;gap:.6rem">'+bl+'</div><button id="dNext" class="btn btn-emerald" style="width:100%;margin-top:1rem;padding:.85rem">Continue to Step 4 →</button>'; }
+  if(s===4){ var pct=Math.round(drop.charCount/2600*100); body='<h3 style="margin:.2rem 0 .5rem">Step 4 — Verify Your Neural Throughput</h3><p style="font-size:.78rem;color:#a1a1aa;line-height:1.6">The 60-second speed reading test: read the passage as it reveals, targeting 2,600 characters per minute.</p><div style="display:flex;gap:1rem;flex-wrap:wrap" class="mono"><span style="font-size:.72rem">⏱ TIME: <b style="color:var(--cyan)">'+drop.testTime+'s</b></span><span style="font-size:.72rem">CHARS: <b style="color:var(--amber2)">'+drop.charCount+' / 2600</b></span><span style="font-size:.72rem">PROGRESS: <b style="color:var(--emerald2)">'+pct+'%</b></span></div><div class="gauge-track" style="margin:.6rem 0"><div style="height:100%;background:var(--cyan);width:'+pct+'%"></div></div><div style="background:#09090b;border:1px solid var(--line2);border-radius:.9rem;padding:1rem;font-size:.78rem;line-height:1.8;color:#d4d4d8;max-height:180px;overflow-y:auto">'+esc(SAMPLE_TEXT.substring(0, Math.max(220, drop.charCount)))+(drop.charCount<SAMPLE_TEXT.length&&drop.testCompleted?'':'<span style="color:var(--faint)">'+esc(SAMPLE_TEXT.substring(Math.max(220,drop.charCount), Math.max(220,drop.charCount)+1))+'</span>')+'</div>'+(drop.testCompleted? '<p style="color:var(--emerald2);font-size:.78rem;font-weight:800">✓ Test complete — 2,600 chars/min verified!</p><button id="dNext" class="btn btn-emerald" style="width:100%;padding:.85rem">Continue to Step 5 →</button>' : '<button id="dStartTest" class="btn btn-emerald" style="width:100%;padding:.85rem" '+(drop.testActive?'disabled':'')+'>'+(drop.testActive?'READING… KEEP GOING':'▶ START 60-SECOND TEST')+'</button>'); }
+  if(s===5){ body='<h3 style="margin:.2rem 0 .5rem">Step 5 — Link Your Peer Network</h3><p style="font-size:.78rem;color:#a1a1aa;line-height:1.6">Invite one friend to unlock the final claim step. (Demo — no email is actually sent.)</p><label style="font-size:.65rem;color:var(--dim);font-weight:800">FRIEND\'S EMAIL<input type="email" id="dFriend" placeholder="friend@example.com" value="'+esc(drop.friendEmail)+'" style="margin-top:.3rem"></label><button id="dInvite" class="btn btn-emerald" style="width:100%;margin-top:1rem;padding:.85rem">'+(drop.friendInvited?'✓ INVITE READY — CONTINUE':'✉ SEND INVITE')+'</button>'+(drop.friendInvited?'<button id="dNext" class="btn" style="width:100%;margin-top:.6rem">Continue to Step 6 →</button>':''); }
+  if(s===6){ body= drop.claimed ? '<div style="text-align:center;padding:1.5rem 0"><div style="font-size:2.5rem">🎉</div><h3 style="margin:.5rem 0">Drop Claimed!</h3><p style="font-size:.8rem;color:#a1a1aa;line-height:1.6;max-width:26rem;margin:0 auto">Your 7 × '+esc(BLENDS[drop.blend].name)+' weekly supply is reserved for '+esc(drop.address.street)+', '+esc(drop.address.city)+'. This is a demo claim inside the simulator — no real delivery is scheduled.</p></div>' : '<h3 style="margin:.2rem 0 .5rem">Step 6 — Claim Your 7× Weekly Supply</h3><p style="font-size:.78rem;color:#a1a1aa;line-height:1.6">Blend: <b style="color:#fff">'+esc(BLENDS[drop.blend].name)+'</b> · Deliver to: <b style="color:#fff">'+esc(drop.address.street)+', '+esc(drop.address.city)+' '+esc(drop.address.zip)+'</b> · Speed verified: <b style="color:#fff">2,600 chars/min</b></p><button id="dClaim" class="btn btn-emerald" style="width:100%;padding:1rem;font-size:.9rem">🎁 CLAIM 7 FREE COFFEES</button>'; }
+  var comments='';
+  if(drop.unlocked){
+    var list=drop.comments.map(function(c){ return '<div style="background:rgba(24,24,27,.4);border:1px solid var(--line2);border-radius:1rem;padding:.9rem"><div style="display:flex;gap:.6rem;align-items:center"><span style="font-size:1.2rem">'+c.avatar+'</span><span><b style="font-size:.78rem;display:block">'+esc(c.author)+' <span style="color:var(--dim);font-weight:400">'+esc(c.handle)+'</span></b><span class="pill" style="font-size:.52rem;color:var(--cyan)">'+esc(c.badge)+'</span></span><span style="margin-left:auto;font-size:.62rem;color:var(--dim)">'+esc(c.timestamp)+'</span></div><p style="font-size:.75rem;color:#d4d4d8;line-height:1.6;margin:.6rem 0">'+esc(c.text)+'</p><button class="upvote btn" data-id="'+c.id+'" style="font-size:.65rem;padding:.35rem .7rem;'+(c.userUpvoted?'color:var(--amber2);border-color:rgba(245,158,11,.5)':'')+'">👍 '+c.upvotes+'</button></div>'; }).join('');
+    comments='<div class="divider" style="margin-top:1.2rem;padding-top:1rem"><h4 style="margin:0 0 .8rem;font-size:.8rem">💬 Community Wall — Unlocked</h4><div style="display:flex;flex-direction:column;gap:.7rem">'+list+'</div><form id="dCommentForm" style="display:flex;flex-direction:column;gap:.5rem;margin-top:.9rem"><input type="text" id="dAuthor" placeholder="Your name (optional)" value="'+esc(drop.authorName)+'"><textarea id="dNewComment" rows="2" placeholder="Share your focus results…"></textarea><button class="btn btn-emerald" type="submit">Post Comment</button></form></div>';
+  } else {
+    comments='<div id="dSecret" style="margin-top:1.2rem;padding:1rem;border:1px dashed #3f3f46;border-radius:1rem;text-align:center;cursor:pointer"><span style="font-size:.72rem;color:var(--dim)">🔒 Community wall locked — tap this area 4 times to unlock'+(drop.tapCount? ' ('+drop.tapCount+'/4)' : '')+'</span></div>';
+  }
+  host.innerHTML='<div class="modal-bg" id="dropBg"><div class="modal"><div style="height:6px;background:linear-gradient(90deg,#06b6d4,#3b82f6,#34d399)" class="pulse"></div>'
+    +'<div style="padding:1.2rem;border-bottom:1px solid var(--line2);display:flex;justify-content:space-between;gap:1rem;background:rgba(24,24,27,.4)"><div style="display:flex;gap:.8rem;align-items:center"><span style="width:3rem;height:3rem;border-radius:1rem;background:rgba(34,211,238,.15);border:1px solid rgba(34,211,238,.5);display:flex;align-items:center;justify-content:center;font-size:1.3rem" class="bounce">💧</span><div><div style="display:flex;gap:.4rem;flex-wrap:wrap"><span class="pill" style="color:#67e8f9;border-color:rgba(34,211,238,.3);background:rgba(34,211,238,.1)">'+esc(t('7 Coffees / Week Free Drop','7 أكواب قهوة أسبوعياً مجاناً'))+'</span><span class="pill" style="color:var(--emerald2);border-color:rgba(16,185,129,.3)">● '+esc(t('Exact Address Delivery','توصيل للعنوان الدقيق'))+'</span></div><h2 style="font-size:1.25rem;font-weight:900;margin:.3rem 0 0">'+esc(t('The Hyper-Focus Nootropic Delivery Drop 💧','قطرة القهوة للتركيز الفائق 💧'))+'</h2></div></div><button id="dClose" class="btn" aria-label="Close">✕</button></div>'
+    +'<div style="padding:1.2rem;max-height:70vh;overflow-y:auto"><div style="padding:1rem;border-radius:1rem;background:linear-gradient(135deg,rgba(8,47,73,.4),#18181b,rgba(23,37,84,.3));border:1px solid rgba(34,211,238,.3);margin-bottom:1rem"><b style="font-size:.85rem">7 × $4 coffees — $28 value — free weekly.</b><p style="font-size:.72rem;color:#a1a1aa;line-height:1.6;margin:.3rem 0 0">Engineered for 2,600 chars/min reading focus. Complete all 6 steps to claim. Demo inside the BrewLogic simulator — no real delivery or payment.</p></div>'
+    +'<div style="display:flex;align-items:flex-start;margin-bottom:1.2rem">'+dots+'</div>'+body+comments+'</div></div></div>';
+  $('dClose').addEventListener('click', closeDrop);
+  $('dropBg').addEventListener('click', function(e){ if(e.target.id==='dropBg') closeDrop(); });
+  var nx=$('dNext'); if(nx) nx.addEventListener('click', function(){ drop.step=Math.min(6, drop.step+1); audioSynth.playBeep(760,0.1); renderDrop(); });
+  var sh=$('dShare'); if(sh) sh.addEventListener('click', function(){ audioSynth.playBeep(700,0.1); drop.shared=true; if(navigator.clipboard) navigator.clipboard.writeText('🚀 Claim 7 FREE $4 Hyper-Focus Coffees delivered weekly! Programmed for 2600 char/min super reading focus. Share forward & claim your reward in BrewLogic.'); toast('Claim message copied — share it forward!'); if(drop.step===1) renderDrop(); });
+  var sa=$('dSaveAddr'); if(sa) sa.addEventListener('click', function(){ drop.address={street:$('dStreet').value, city:$('dCity').value, state:$('dState').value, zip:$('dZip').value, instructions:$('dInstr').value}; drop.addressSaved=true; audioSynth.playBeep(760,0.12); renderDrop(); });
+  host.querySelectorAll('.blendbtn').forEach(function(b){ b.addEventListener('click', function(){ drop.blend=b.getAttribute('data-blend'); audioSynth.playBeep(650,0.08); renderDrop(); }); });
+  var st=$('dStartTest'); if(st) st.addEventListener('click', function(){
+    drop.testActive=true; drop.testTime=60; drop.charCount=0; drop.testCompleted=false; audioSynth.playBeep(880,0.1); renderDrop();
+    var start=Date.now();
+    drop.testTimer=setInterval(function(){ var el2=Math.floor((Date.now()-start)/1000); drop.testTime=Math.max(0,60-el2); drop.charCount=Math.min(2600, Math.floor(el2/60*2600)); if(drop.testTime<=0){ clearInterval(drop.testTimer); drop.testTimer=null; drop.testActive=false; drop.testCompleted=true; audioSynth.playBeep(1000,0.2); } renderDrop(); },500);
+  });
+  var inv=$('dInvite'); if(inv) inv.addEventListener('click', function(){ var em=$('dFriend').value.trim(); drop.friendEmail=em; if(!em||em.indexOf('@')<0){ toast('Enter a valid friend email to continue'); return; } drop.friendInvited=true; audioSynth.playBeep(820,0.12); renderDrop(); });
+  var cl=$('dClaim'); if(cl) cl.addEventListener('click', function(){ drop.claimed=true; audioSynth.playBeep(1046,0.25); renderDrop(); });
+  var sec=$('dSecret'); if(sec) sec.addEventListener('click', function(){ audioSynth.playBeep(800+drop.tapCount*200,0.08); if(drop.tapTimer) clearTimeout(drop.tapTimer); drop.tapCount++; if(drop.tapCount>=4){ audioSynth.playBeep(1200,0.15); setTimeout(function(){audioSynth.playBeep(1600,0.25);},100); drop.unlocked=true; drop.tapCount=0; } else { drop.tapTimer=setTimeout(function(){ drop.tapCount=0; var s2=$('dSecret'); if(s2) renderDrop(); },1500); } renderDrop(); });
+  host.querySelectorAll('.upvote').forEach(function(b){ b.addEventListener('click', function(){ var id=b.getAttribute('data-id'); audioSynth.playBeep(600,0.05); drop.comments=drop.comments.map(function(c){ if(c.id===id){ return Object.assign({}, c, {upvotes: c.userUpvoted? c.upvotes-1:c.upvotes+1, userUpvoted:!c.userUpvoted}); } return c; }); renderDrop(); }); });
+  var cf=$('dCommentForm'); if(cf) cf.addEventListener('submit', function(e){ e.preventDefault(); var txt=$('dNewComment').value.trim(); if(!txt) return; audioSynth.playBeep(900,0.12); drop.authorName=$('dAuthor').value; drop.comments.unshift({id:String(Date.now()), author:drop.authorName.trim()||'Focus Pioneer', handle:'@focus_'+Math.floor(Math.random()*900+100), avatar:'💧', badge:'Drop Supporter', text:txt, timestamp:'Just now', upvotes:1, userUpvoted:true}); renderDrop(); });
+}
+
+/* ============ NAV / POWER / INIT ============ */
+function switchTab(tab){
+  state.activeTab=tab;
+  document.querySelectorAll('[data-tab]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab')===tab); });
+  ['brew','chat','maintenance','link'].forEach(function(k){ $('pane-'+k).classList.toggle('hidden', k!==tab); });
+  if(tab==='brew'&&!state.isBrewing) renderBrew();
+  if(tab==='chat') renderChat();
+  if(tab==='maintenance') renderMaintenance();
+  if(tab==='link') renderLink();
+}
+document.querySelectorAll('[data-tab]').forEach(function(b){ b.addEventListener('click', function(){ audioSynth.playBeep(600,0.08); switchTab(b.getAttribute('data-tab')); }); });
+function powerOn(){
+  audioSynth.playBeep(880,0.25); setTimeout(function(){ audioSynth.playBeep(1200,0.15); },150);
+  state.poweredOn=true;
+  $('standby').classList.add('hidden'); $('console').classList.remove('hidden');
+  setRobot('happy',"Beep! Systems online, boiler heating element activated. What are we brewing today?");
+  renderStats(); renderBrew(); renderChat(); renderMaintenance(); renderLink(); applyLanguage();
+}
+$('powerOnBtn').addEventListener('click', powerOn);
+$('standbyRobot').addEventListener('click', function(){ if(!state.poweredOn) powerOn(); });
+$('powerOffBtn').addEventListener('click', function(){ audioSynth.playBeep(440,0.1); audioSynth.stopAll(); simClear(); state.poweredOn=false; state.isBrewing=false; $('console').classList.add('hidden'); $('standby').classList.remove('hidden'); setRobot('idle', state.robotSpeech); renderRobotFace(); });
+$('soundToggle').addEventListener('click', function(){ state.soundEnabled=!state.soundEnabled; audioSynth.toggle(state.soundEnabled); $('soundToggle').textContent= state.soundEnabled?'🔊':'🔇'; if(state.soundEnabled) audioSynth.playBeep(1000,0.1); });
+$('volSlider').addEventListener('input', function(e){ state.soundVolume=parseFloat(e.target.value); audioSynth.setVolume(state.soundVolume); });
+$('freeDropBtn').addEventListener('click', openDrop);
+$('dropBanner').addEventListener('click', openDrop);
+$('dropBanner').addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openDrop(); } });
+/* boot */
+renderRobotFace(); renderLangToggle(); startGlow(); applyLanguage(); renderStats();
+
+
+</script>
+</body>
+</html>

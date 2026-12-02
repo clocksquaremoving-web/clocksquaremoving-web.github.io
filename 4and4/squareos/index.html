@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="data:,"/>
+<title>SquareOS</title>
+<style>
+*{box-sizing:border-box}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+body{margin:0;background:#0F0E13;color:#8E8A99;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background-image:radial-gradient(ellipse at top,#14131a 0%,#0F0E13 85%)}
+a{color:#00D2FF}
+.sim-banner{position:sticky;top:0;z-index:100;background:#17161c;color:#d4d0dc;border-bottom:1px solid #232129;text-align:center;font-size:12px;letter-spacing:.04em;padding:8px 12px;font-family:system-ui,sans-serif}
+.container{max-width:1300px;margin:0 auto;padding:24px 12px}
+@media(min-width:768px){.container{padding:24px}}
+.card{background:#100F13;border:1px solid #232129;border-radius:16px}
+.btn{cursor:pointer;font-family:inherit}
+.grad-btn{background:linear-gradient(to right,#00D2FF,#00FF66);color:#0F0E13;font-weight:800;letter-spacing:.12em;text-transform:uppercase;border:none;border-radius:12px;padding:14px 16px;width:100%;font-size:11px}
+.grad-text{background:linear-gradient(to right,#00D2FF,#00FF66);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fade-in{animation:fadeIn .4s cubic-bezier(.16,1,.3,1) forwards}
+.fade-in-slow{animation:fadeIn .8s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes flashAlert{0%,100%{opacity:1;color:#FF4D4D}50%{opacity:.4;color:#FF4D4D}}
+.flash{animation:flashAlert 1.5s infinite}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:#100F13}::-webkit-scrollbar-thumb{background:#232129;border-radius:4px}::-webkit-scrollbar-thumb:hover{background:#00D2FF}
+.grid-dash{display:grid;grid-template-columns:1fr;gap:24px;align-items:start}
+@media(min-width:1024px){.grid-dash{grid-template-columns:4fr 8fr}}
+.schem-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:640px){.schem-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1024px){.schem-grid{grid-template-columns:repeat(4,1fr)}}
+input{background:#100F13;color:#e4e4e7;border:1px solid #27272a;border-radius:6px;padding:8px;font-size:12px;width:100%}
+input:focus{outline:none;border-color:rgba(0,210,255,.4)}
+.pulse{animation:pulse 2s infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.ping-dot{width:6px;height:6px;background:#00FF66;border-radius:50%;display:inline-block;animation:pulse 1s infinite}
+.toast{position:fixed;bottom:24px;right:24px;z-index:60;padding:16px;border-radius:12px;border:1px solid rgba(0,210,255,.4);background:#100F13;color:#00D2FF;max-width:360px;display:flex;gap:12px;box-shadow:0 0 20px rgba(0,210,255,.15)}
+.hidden{display:none!important}
+</style>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zmyw928orb");
+</script>
+</head>
+<body>
+<div class="sim-banner">Simulation — demo data, not a live network.</div>
+
+<div id="skip-wrap" style="position:absolute;top:44px;right:16px;z-index:50">
+  <button id="quick-skip-setup-btn" class="btn" style="display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #232129;background:rgba(9,9,11,.8);color:#a1a1aa;font-size:10px">🛡 SKIP DIRECT TO DASHBOARD</button>
+</div>
+
+<main class="container">
+  <!-- PHASE 1 BOOT -->
+  <section id="phase-boot">
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90vh;padding:16px;font-size:12px;user-select:none">
+      <div class="card" style="width:100%;max-width:672px;padding:24px;position:relative;overflow:hidden;box-shadow:0 0 40px rgba(0,210,255,.04)">
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #232129;padding-bottom:16px;margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#FF4D4D;display:inline-block"></span><span style="width:10px;height:10px;border-radius:50%;background:#00D2FF;display:inline-block"></span><span style="width:10px;height:10px;border-radius:50%;background:#00FF66;display:inline-block"></span><span style="color:#8E8A99;letter-spacing:.08em;font-size:10px;margin-left:8px">SQUAREOS_BOOT_SEQUENCE_ALPHA</span></div>
+          <div style="color:#00FF66;font-size:10px;font-weight:700;letter-spacing:.15em">◉ BOOTING</div>
+        </div>
+        <div style="text-align:center;padding:24px 0;border-bottom:1px dashed #232129;margin-bottom:16px">
+          <h1 class="grad-text" style="font-size:24px;font-weight:900;letter-spacing:.15em;text-transform:uppercase;margin:0">4&amp;4 SQUAREOS</h1>
+          <p style="color:#8E8A99;font-size:10px;margin-top:4px;letter-spacing:.15em">OPERATIONAL HYPER-GRID HARDWARE FRAMEWORK v4.0.0</p>
+        </div>
+        <div id="boot-logs" style="height:256px;overflow-y:auto;margin-bottom:24px;padding-right:8px;text-align:left;color:#d4d4d8"></div>
+        <div style="border-top:1px solid #232129;padding-top:16px">
+          <div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:#8E8A99">⬢ RESOURCE COMPILATION: <b style="color:#e4e4e7" id="boot-pct">0%</b></span><span id="boot-mhz" style="font-weight:700;color:#a1a1aa">0 / 800 MHz</span></div>
+          <div style="height:8px;width:100%;background:rgba(24,24,27,.6);border-radius:999px;overflow:hidden;border:1px solid #27272a;padding:2px;margin-top:8px"><div id="boot-bar" style="height:100%;border-radius:999px;background:linear-gradient(to right,#00FF66,#00D2FF);width:0%;transition:width .3s"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:9px;color:#8E8A99;text-transform:uppercase;padding-top:4px"><span>CORE_0: STABLE</span><span>CORE_1: COMPILING</span><span>MEM: UNLOCKED</span></div>
+        </div>
+        <div id="boot-done" class="hidden fade-in" style="margin-top:24px">
+          <button id="skip-to-schematics-btn" class="grad-btn">🛡 INITIALIZE HARDWARE MAPPING SCHEMA</button>
+          <span style="font-size:9px;text-align:center;color:#8E8A99;letter-spacing:.12em;text-transform:uppercase;display:block;margin-top:8px">DEVICES SUCCESSFULLY CONFIGURED. CLICK ABOVE TO LAUNCH HARDWARE SCHEMATIC INTERFACE.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHASE 2 SCHEMATICS -->
+  <section id="phase-backend" class="hidden fade-in" style="padding:16px 0"><div id="schem-standalone"></div></section>
+
+  <!-- PHASE 3 DASHBOARD -->
+  <section id="phase-dashboard" class="hidden fade-in-slow">
+    <header class="card" style="padding:16px 24px;margin-bottom:24px;position:relative;overflow:hidden">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+        <div style="display:flex;align-items:center;gap:12px"><div style="padding:10px;border-radius:12px;background:#18181b;border:1px solid #27272a;color:#00D2FF;font-size:20px">⬢</div><div><h1 style="font-size:15px;font-weight:700;color:#e4e4e7;letter-spacing:.05em;margin:0">4&amp;4 SQUAREOS <span style="color:#00FF66;font-size:12px;font-weight:400">[CORE_ACTIVE]</span></h1><p style="font-size:10px;color:#8E8A99;letter-spacing:.15em;margin:2px 0 0">PRIMARY WALLET SYNCED // MULTI-NODE TRANSACTION NETWORK</p></div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+          <div style="display:flex;align-items:center;gap:10px;background:rgba(9,9,11,.8);border:1px solid #27272a;border-radius:12px;padding:8px 16px"><span style="color:#00D2FF">🪙</span><div style="text-align:right"><div style="font-size:8px;color:#8E8A99;letter-spacing:.15em">WALLET_BALANCE</div><div id="wallet-balance" style="font-size:14px;font-weight:900;color:#e4e4e7">1,200 <span style="font-size:10px;color:#00D2FF">CSC</span></div></div></div>
+          <div style="display:flex;align-items:center;gap:10px;background:rgba(9,9,11,.8);border:1px solid #27272a;border-radius:12px;padding:8px 16px"><span style="color:#00FF66">◉</span><div style="text-align:right"><div style="font-size:8px;color:#8E8A99;letter-spacing:.15em">CLAIMS_REMAINING</div><div id="claims-label" style="font-size:14px;font-weight:900;color:#00FF66">8 / 8 LEFT</div></div><button id="reset-claims-button" class="hidden btn" style="background:#18181b;border:1px solid #3f3f46;color:#8E8A99;border-radius:6px;padding:4px 8px">↻</button></div>
+          <button id="toggle-hardware-view-btn" class="btn" style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;padding:10px 16px;border-radius:12px;border:1px solid #27272a;background:#18181b;color:#8E8A99">DIAG DIAGNOSTICS GRIDS</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;border-top:1px solid #232129;margin-top:16px;padding-top:12px;font-size:9px;color:#8E8A99"><span><span class="ping-dot"></span> SYSTEM_UPTIME: <span style="color:#d4d4d8">ONLINE_OK</span> &nbsp;|&nbsp; CORES: <span style="color:#00D2FF">8 / 8 COMMITTED</span></span><span>STATION: <span style="color:#d4d4d8">USER_OP_TERMINAL</span></span></div>
+    </header>
+
+    <div class="grid-dash">
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div class="card" style="padding:20px;position:relative;overflow:hidden">
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid #232129;padding-bottom:12px;margin-bottom:16px"><span style="font-size:10px;font-weight:700;letter-spacing:.05em;color:#d4d4d8">▦ ACTIVE_CORE_GRID_MAP</span><span id="nodes-count" style="font-size:8px;color:#00FF66;background:rgba(0,255,102,.1);padding:2px 6px;border-radius:4px;font-weight:700;letter-spacing:.12em">16 / 16 CONNECTED</span></div>
+          <p style="font-size:9.5px;color:#8E8A99;line-height:1.6;margin:0 0 16px">Interactive coordinate channels mapping direct processing lines across the 4&amp;4 SquareOS virtual array. Tap a node coordinate to toggle routing paths.</p>
+          <div id="node-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:200px;margin:0 auto 16px;padding:8px;background:rgba(9,9,11,.6);border-radius:12px;border:1px solid #18181b"></div>
+          <div style="background:rgba(9,9,11,.8);padding:10px;border-radius:8px;border:1px solid #18181b;display:flex;justify-content:space-between;font-size:8.5px"><span style="color:#8E8A99">STREAM_STATUS:</span><span id="nodes-metric-stream" style="font-weight:700;letter-spacing:.12em;color:#00D2FF">SYSTEM_STANDBY_SECURE</span></div>
+        </div>
+
+        <div class="card" style="padding:20px">
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid #232129;padding-bottom:12px;margin-bottom:16px"><span style="font-size:10px;font-weight:700;color:#d4d4d8">💾 WALLET_CRYPT_PARTITION</span><span style="font-size:8px;color:#71717a">SECTOR_E1</span></div>
+          <div style="font-size:9px"><div style="display:flex;justify-content:space-between"><span style="color:#8E8A99">TRANSACTION_KEY:</span><span style="color:#d4d4d8;font-weight:600">SHA256_0x4FF8A8...b89</span></div>
+          <div style="display:flex;gap:6px;margin:12px 0" id="wallet-blocks"></div>
+          <div style="font-size:8.5px;color:#8E8A99;line-height:1.6">CSC ledger syncing runs through the automatic comment validator. Word-compliant packets write directly to the persistent sectors above.</div></div>
+        </div>
+
+        <div class="card" style="padding:20px">
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid #232129;padding-bottom:12px;margin-bottom:16px"><span style="font-size:10px;font-weight:700;color:#d4d4d8">⬢ HARDWARE_TELEMETRY_INDEX</span><span style="font-size:8px;color:#00D2FF">LIVE_TICK</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;color:#d4d4d8;font-size:10px">
+            <div style="padding:8px;background:rgba(9,9,11,.6);border-radius:6px;border:1px solid #18181b"><div style="font-size:7.5px;color:#8E8A99">CPU_USAGE</div><div id="telemetry-cpu-usage" style="font-size:14px;font-weight:900;color:#fafafa">45%</div></div>
+            <div style="padding:8px;background:rgba(9,9,11,.6);border-radius:6px;border:1px solid #18181b"><div style="font-size:7.5px;color:#8E8A99">VOLTAGE_BUS</div><div id="telemetry-bus-voltage" style="font-size:14px;font-weight:900;color:#fafafa">1.2 V</div></div>
+            <div style="padding:8px;background:rgba(9,9,11,.6);border-radius:6px;border:1px solid #18181b"><div style="font-size:7.5px;color:#8E8A99">PHASE_FREQ</div><div id="telemetry-phase-freq" style="font-size:14px;font-weight:900;color:#fafafa">59.97 Hz</div></div>
+            <div style="padding:8px;background:rgba(9,9,11,.6);border-radius:6px;border:1px solid #18181b"><div style="font-size:7.5px;color:#8E8A99">NODE_STATUS</div><div id="telemetry-node-status" style="font-size:14px;font-weight:900;color:#00FF66">ONLINE</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div id="schematics-embedded-wrap" class="hidden card" style="padding:24px">
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid #232129;padding-bottom:16px;margin-bottom:20px"><div><h3 style="font-size:14px;font-weight:700;color:#fafafa;text-transform:uppercase;margin:0">INTERNAL CORE INSPECTION GRIDS</h3><p style="font-size:10px;color:#8E8A99;margin:2px 0 0">EIGHT SYNCED CORES OPERATING REAL-TIME SYSTEM SIMULATIONS</p></div><button id="back-to-forum-internal" class="btn" style="padding:6px 12px;background:#18181b;border:1px solid #27272a;color:#00FF66;border-radius:8px;font-size:10px;letter-spacing:.05em">CLOSE DIAGNOSTICS &amp; VIEW FORUM</button></div>
+          <div id="schem-embedded"></div>
+        </div>
+
+        <div id="forum-wrap">
+          <div id="forum-toast" class="toast hidden"><span>✦</span><div><div style="font-size:10px;font-weight:700;letter-spacing:.12em;color:#00FF66">INSTANT WALLET SYNC ACTIVE</div><p id="forum-toast-msg" style="font-size:11px;margin:4px 0 0;color:#e4e4e7;line-height:1.5"></p></div></div>
+
+          <div style="background:rgba(9,9,11,.6);border:1px solid #232129;border-radius:16px;padding:20px;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+            <div style="display:flex;gap:12px;align-items:center"><div style="padding:10px;border-radius:12px;background:#18181b;border:1px solid #27272a;color:#00FF66;font-size:18px">📻</div><div><h3 style="font-size:12px;font-weight:700;color:#e4e4e7;margin:0">4WORD4M SYNCHRONOUS BROADCASTER <span style="font-size:9px;background:rgba(0,255,102,.1);color:#00FF66;padding:2px 6px;border-radius:4px;border:1px solid rgba(0,255,102,.2)">AUTO: ACTIVE</span></h3><p style="font-size:10px;color:#8E8A99;margin:2px 0 0;max-width:420px">A background timer monitors the sixty second clock index to compile 4 pristine developer logs dynamically.</p></div></div>
+            <div style="display:flex;align-items:center;gap:16px"><div style="text-align:right"><span style="font-size:8px;color:#8E8A99;letter-spacing:.12em;display:block">CYCLES_REMAINING</span><span style="font-size:10px;color:#00D2FF;font-weight:900"><span id="cycles-label">60 SECONDS UNTIL SYNCHRONIZATION</span></span></div><div style="padding:8px;background:#18181b;border:1px solid #27272a;border-radius:8px;font-weight:700;color:#fafafa">◷ <span id="countdown-label">60s</span></div><button id="force-compile-logs-btn" class="btn" style="padding:10px 16px;background:#18181b;color:#d4d4d8;font-weight:700;letter-spacing:.12em;font-size:9px;border-radius:12px;border:1px solid #27272a">FORCE COMPILE</button></div>
+          </div>
+
+          <div style="background:rgba(9,9,11,.2);border-radius:12px;padding:12px;border:1px solid #18181b;margin-bottom:24px;display:flex;gap:10px;font-size:10px;color:#8E8A99;line-height:1.6"><span style="color:#00D2FF">?</span><div><b style="color:#e4e4e7">CSC Reward Rules (4-8 Word Claim Validator):</b> Start with <span id="rules-claims" style="color:#00FF66;font-weight:600">8 claims remaining</span>. Submit a comment directly on any architectural log card. If clean word count reaches between <span style="color:#00D2FF;font-weight:600">4 and 8 words (inclusive)</span>, exactly <span style="color:#00FF66;font-weight:600">+100 CSC</span> will be added to your header wallet partition instantly, and the claims capacity count drops by 1. Keep comments brief and structured!</div></div>
+
+          <div id="forum-article-list" style="display:flex;flex-direction:column;gap:16px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer style="padding:32px 0;text-align:center;font-size:9px;color:#3f3f46;letter-spacing:.2em;border-top:1px solid #09090b;margin-top:48px">4&amp;4 SQUAREOS // ENCRYPTED USER ENVIRONMENT TERMINAL ALPHA // PORT_3000_INGRESS_SECURE</footer>
+
+<script>
+var INITIAL_BOOT_LOGS=[
+{time:"00.01s",text:"SYSROOT_INIT: Mounting central storage matrix at #0F0E13...",status:"OK"},
+{time:"00.12s",text:"KERNEL_LOAD: Loading 4&4 SquareOS micro-kernel v4.0.8-vortex...",status:"OK"},
+{time:"00.45s",text:"MEM_ALLOC: Pre-initializing 1024GB virtual memory address space...",status:"OK"},
+{time:"00.89s",text:"DRV_PLATTER: Spinning hard drive magnet plates to 15,000 RPM...",status:"ACTIVE"},
+{time:"01.20s",text:"BUS_CIRCUIT: Establishing interconnect pathways across motherboard traces...",status:"OK"},
+{time:"01.52s",text:"STABILIZER: Synchronizing power port phase frequency to 59.97Hz...",status:"OK"},
+{time:"01.88s",text:"HDMI_LINK: Negotiating high-bandwidth display link channel...",status:"CONNECTED"},
+{time:"02.10s",text:"USB_INTERACT: Spark detection active on primary internal controller...",status:"STABLE"},
+{time:"02.40s",text:"FS_LOAD: Fetching directory hierarchies into transient memory cache...",status:"OK"},
+{time:"02.75s",text:"FORUM_ENG: Core 4word4m Claim Engine bootstrap initialization sequence...",status:"READY"},
+{time:"03.00s",text:"CSC_WAL_SYNC: Primary wallet verified. Current Balance loaded from device ROM...",status:"SYNCED"}];
+var ARTICLE_TITLES=["GRID NODE SYNCHRONIZATION VIA FIBROUS COILS","VIRTUAL MEMORY ADDR PINNING IN REDUNDANT ARRAYS","QUANTUM CRYPTO ACCELERATOR THERMAL STABILITY ANALYSIS","SQUARE-WAVE SIGNAL CORRECTION AT MATRIX BOUNDARIES","FIBER OPTIC PIPELINE DECONGESTION PROTOCOLS","COHERENT HIGH-FREQUENCY VOLTAGE SPARK CALIBRATION","DISTRIBUTED DATA SHARDING ON MAG-PLATTER ROTORS","MICRO-KERNEL ADDRESS TRANSLATION VIA REG_PAGE_D7","BUS TRACK ARTIFACT FILTERING FOR TRANS-PORT INTERFACE","FORUM ENGINE BLOCKCHAIN REWARD DISPATCH VERIFICATION","SYSTEM NOISE MITIGATION USING QUARTZ TIMING CRYSTALS"];
+var ARTICLE_CONTENTS=["Deploying dynamic telemetry triggers across the primary matrix topology. Testing indicates high stability thresholds are maintained with dynamic load balancing of active compute nodes.","Direct diagnostic readouts confirm address collisions are completely avoided by allocating standard 12MB quartz memory grids to the active data parsing pathways.","Voltage spikes registered at the HDMI interface. Compensators have redirected excess storage pulses into localized terminal grounding lanes without data loss.","The 4word4m automatic broadcaster successfully registers active data nodes during standard sixty-second intervals. Clock cycles remain strictly inline with execution timing.","Analyzing transient packet latency on the virtual storage bus. Re-routing through secondary physical tracks has improved overall claim transaction synchronization.","System report outlines critical upgrades to the core signal multiplier. Secondary filters are now shielding processing modules from heavy voltage oscillations.","Rotor spin vectors are adjusted to optimize write heads. Average search metrics have improved by 14% on secondary storage arrays."];
+var AUTHORS=["RootOperator","NetArch_99","KernelSlinger","NodeKeeper","VectorControl","QuantumSparks","GridOverseer","WaveShaper"];
+var DIR_NAMES=["/root/sys/kernel/modules/core_telemetry.ko","/root/sys/bus/interconnect/platter_controller.sys","/root/sys/devices/cpu/nexus_7/registers.reg","/root/sys/network/protocols/4word4m/compiler.bin","/root/sys/wallet/csc_partition/secure_ledger.hash","/root/sys/cache/mem_bank/allocator_0.cache","/root/sys/display/hdmi_link/transceiver.bin","/root/sys/security/rules/firestore.rules","/root/usr/local/bin/broadcaster.sh","/root/var/log/sys_report_latest.log","/root/var/log/core_log_stream.log","/root/etc/network/interfaces","/root/dev/null","/root/dev/random"];
+function fmtTime(d){return d.toISOString().replace("T"," ").substring(0,19).split(" ")[1]+" UTC"}
+function generateFourArticles(baseTime){var arts=[];for(var i=0;i<4;i++){var isSys=Math.random()>0.5;var title=ARTICLE_TITLES[(baseTime.getTime()+i)%ARTICLE_TITLES.length];var content=ARTICLE_CONTENTS[(baseTime.getTime()+i*2)%ARTICLE_CONTENTS.length];var author=AUTHORS[(baseTime.getTime()+i*3)%AUTHORS.length];var at=new Date(baseTime.getTime()-i*15000);var cc=Math.floor(Math.random()*2)+1;var comments=[];for(var c=0;c<cc;c++){comments.push({author:AUTHORS[(baseTime.getTime()+i+c+4)%AUTHORS.length],text:"Allocating standard "+(isSys?"system":"network")+" resources to this quadrant. Verified.",timestamp:new Date(at.getTime()+5000+c*2000).toISOString().replace("T"," ").substring(0,19).split(" ")[1]+" UTC"})}arts.push({articleId:"art-"+baseTime.getTime()+"-"+i+"-"+Math.random().toString(36).substring(2,9),title:title,author:author,content:content,timestamp:fmtTime(at),isSystemReport:isSys,comments:comments,shareCount:Math.floor(Math.random()*5)+1,likesCount:Math.floor(Math.random()*12)+2})}return arts}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+// State
+var balance=1200, claimsRemaining=8, articles=[], secondsLeft=60, viewingSchematicsOnly=false;
+var telemetry={cpuUsage:45,memoryRatio:0.12,stabilizerFrequency:59.97,systemVoltage:1.20,nodeStatus:"ONLINE"};
+function showPhase(name){document.getElementById("phase-boot").classList.toggle("hidden",name!=="boot");document.getElementById("phase-backend").classList.toggle("hidden",name!=="backend");document.getElementById("phase-dashboard").classList.toggle("hidden",name!=="dashboard");document.getElementById("skip-wrap").style.display=name==="dashboard"?"none":"block";window.scrollTo(0,0)}
+function updateHeader(){document.getElementById("wallet-balance").innerHTML=balance.toLocaleString()+' <span style="font-size:10px;color:#00D2FF">CSC</span>';var cl=document.getElementById("claims-label");cl.textContent=claimsRemaining+" / 8 LEFT";cl.style.color=claimsRemaining>0?"#00FF66":"#FF4D4D";document.getElementById("reset-claims-button").classList.toggle("hidden",claimsRemaining!==0);document.getElementById("rules-claims").textContent=claimsRemaining+" claims remaining"}
+function showToast(msg){var t=document.getElementById("forum-toast");document.getElementById("forum-toast-msg").textContent=msg;t.classList.remove("hidden");setTimeout(function(){t.classList.add("hidden")},4000)}
+function wordCount(t){var c=t.trim().replace(/\s+/g," ");return c?c.split(" ").length:0}
+// Boot
+(function(){var idx=0,progress=0;var logsEl=document.getElementById("boot-logs");function step(){if(idx<INITIAL_BOOT_LOGS.length){var log=INITIAL_BOOT_LOGS[idx];var div=document.createElement("div");div.style.cssText="display:flex;justify-content:space-between;padding:2px 4px;font-size:12px";var col=log.status==="OK"||log.status==="SYNCED"||log.status==="READY"?"#00FF66":(log.status==="ACTIVE"||log.status==="CONNECTED"?"#00D2FF":"#FF4D4D");div.innerHTML='<span><span style="color:#8E8A99;font-size:10px">['+log.time+']</span> <span style="color:#e4e4e7">'+esc(log.text)+'</span></span><span style="font-weight:700;color:'+col+'">'+(log.status==="OK"?"✓":log.status)+'</span>';logsEl.appendChild(div);logsEl.scrollTop=logsEl.scrollHeight;idx++;progress=Math.min(100,Math.floor(idx/INITIAL_BOOT_LOGS.length*100));renderP();setTimeout(step,350)}else{var iv=setInterval(function(){progress+=2;if(progress>=100){progress=100;clearInterval(iv);document.getElementById("boot-done").classList.remove("hidden")}renderP()},40)}}function renderP(){document.getElementById("boot-pct").textContent=progress+"%";document.getElementById("boot-bar").style.width=progress+"%";document.getElementById("boot-mhz").textContent=progress<100?Math.floor(progress*8)+" / 800 MHz":"SYS_STABILIZED"}step();
+document.getElementById("skip-to-schematics-btn").addEventListener("click",function(){showPhase("backend");initSchem("standalone")});
+document.getElementById("quick-skip-setup-btn").addEventListener("click",function(){showPhase("dashboard")});
+})();
+// Schematics builder
+var schemInited={};
+function schemHTML(p,embedded){
+ var head=embedded?"":'<div style="text-align:center;max-width:672px;margin:0 auto 32px;padding:0 16px"><div style="color:#00FF66;font-size:10px">✓ <span style="background:rgba(6,78,59,.6);border:1px solid rgba(0,255,102,.3);padding:2px 8px;border-radius:4px;letter-spacing:.12em">PHASE 1 SECURED</span></div><h2 style="font-size:20px;font-weight:700;color:#00D2FF;letter-spacing:.05em;text-transform:uppercase;margin:12px 0 0">LIVE COMPLIANT MATERIAL HARDWARE SCHEMATICS</h2><p style="font-size:12px;color:#8E8A99;margin-top:8px">Review active microcircuit tracking panels and hardware matrices to synchronize with central environment state modules.</p></div>';
+ var foot=(!embedded)?'<div style="margin:32px auto 0;text-align:center;max-width:384px;padding:0 16px"><button data-proceed="1" class="grad-btn">▶ ENTER EXECUTIVE TERMINAL ENVIRONMENT</button><span style="font-size:8.5px;color:#8E8A99;display:block;margin-top:12px;letter-spacing:.05em">SECURE REWARD SYSTEM BOUNDARIES VERIFIED AND LOADED SUCCESSFULLY.</span></div>':"";
+ return head+'<div class="schem-grid">'
+ +card(p,"platters","💾","MAG_PLATTERS",'<span style="font-size:9px;color:#00FF66;background:rgba(0,255,102,.1);padding:2px 6px;border-radius:4px;border:1px solid rgba(0,255,102,.2)">15K RPM</span>','<canvas data-canvas="platter" width="180" height="90" style="width:100%;max-width:180px;height:90px;display:block;margin:4px auto"></canvas>','<span>SECTORS: OK</span><span>ARM_PULSE: LIVE</span>')
+ +card(p,"ram","⬢","RAM_REDUNDANT",'<span style="font-size:9px;color:#a1a1aa">CLK: 4.8Ghz</span>','<div data-ram style="display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:8px auto;width:fit-content;padding:4px;background:rgba(9,9,11,.5);border-radius:8px;border:1px solid #18181b"></div>','<span>TAP SECTORS TO PULSE</span><span>CELL_ALLOC: SWAP</span>')
+ +card(p,"stabilizer","⚡","POWER_STABILIZER",'<span data-freq-label style="font-size:9px;color:#00D2FF">59.97Hz</span>','<canvas data-canvas="stab" width="200" height="60" style="width:100%;height:65px;border-radius:8px;background:rgba(0,0,0,.4);border:1px solid #18181b;display:block"></canvas><div style="display:flex;gap:12px;align-items:center;background:rgba(9,9,11,.6);padding:4px;border-radius:4px;border:1px solid #18181b;justify-content:space-between;margin-top:6px"><span style="font-size:7px;color:#8E8A99">ADJUST VOLT OSC:</span><span style="display:flex;gap:6px"><button data-freq="-1" class="btn" style="padding:2px 6px;background:#18181b;color:#a1a1aa;border:1px solid #27272a;border-radius:4px">-</button><button data-freq="1" class="btn" style="padding:2px 6px;background:#18181b;color:#a1a1aa;border:1px solid #27272a;border-radius:4px">+</button><button data-freq="0" class="btn" style="padding:2px 6px;background:#18181b;color:#FF4D4D;border:1px solid #27272a;border-radius:4px">↺</button></span></div>','')
+ +card(p,"motherboard","⬢","BUS_CIRCUIT",'<span style="font-size:8px;color:#00FF66;background:rgba(0,255,102,.1);padding:2px 4px;border-radius:4px">TRACES: LOCK</span>','<canvas data-canvas="bus" width="200" height="70" style="width:100%;height:70px;display:block"></canvas>','<span>PACKET FLOW: STEADY</span><span>CAPACITANCE: 120PF</span>')
+ +card(p,"input","⌨","INPUT_SIGNALS",'<span data-key-label style="font-size:8px;color:#00D2FF;background:rgba(0,210,255,.15);padding:2px 4px;border-radius:4px">LAST: ESC</span>','<div data-keys style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0;padding:4px;background:rgba(9,9,11,.6);border-radius:4px;border:1px solid #18181b"></div>','<span>CH_SENSIVITY: 10MS</span><span>STREAM: AUTOMATED</span>')
+ +card(p,"hdmi","🖥","HDMI_LINK",'<span style="font-size:8px;color:#00FF66;background:rgba(0,255,102,.1);padding:2px 4px;border-radius:4px">10.2Gbps</span>','<div data-beams style="height:64px;width:100%;background:rgba(9,9,11,.8);border-radius:4px;border:1px solid #18181b;position:relative;overflow:hidden;margin:4px 0"></div>','<span>LINK RATE: HIGH</span><span>REFRESH: 60P</span>')
+ +card(p,"usb","🔌","USB_SPARK_INT",'<span style="font-size:8px;color:#8E8A99">TAP CARD TO TEST</span>','<div data-usb style="height:64px;background:rgba(9,9,11,.4);border-radius:4px;border:1px dashed #27272a;position:relative;overflow:hidden;margin:4px 0;display:flex;align-items:center;justify-content:center;cursor:pointer"><div style="width:40px;height:24px;border:2px solid #3f3f46;background:#18181b;border-radius:4px;display:flex;align-items:center;justify-content:center"><div style="width:32px;height:8px;background:#000;border-radius:2px"></div></div></div>','<span>SPARK VECTORS: <span data-spark-count>0</span></span><span>LINE_STATE: ACTIVE</span>')
+ +card(p,"dir","📂","FS_DIRECTORIES",'<span style="font-size:8px;color:#71717a;font-weight:700">CACHE_READ</span>','<div data-dirs style="background:rgba(9,9,11,.8);border-radius:4px;border:1px solid #18181b;padding:6px;height:64px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:7px;color:#a1a1aa"></div>','<span>ROOT_DEPTH: [S]</span><span>FS_TYPE: PLAT_OS</span>')
+ +'</div>'+foot;
+ function card(p,id,icon,name,badge,body,foot){return '<div class="card" style="padding:16px;display:flex;flex-direction:column;justify-content:space-between;min-height:176px;position:relative;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:10px;font-weight:700;color:#d4d4d8">'+icon+' '+name+'</span>'+badge+'</div><div>'+body+'</div>'+(foot?'<div style="display:flex;justify-content:space-between;font-size:8px;color:#8E8A99;text-transform:uppercase">'+foot+'</div>':"")+'</div>'}
+}
+function initSchem(which){
+ if(schemInited[which])return; schemInited[which]=true;
+ var container=document.getElementById(which==="standalone"?"schem-standalone":"schem-embedded");
+ container.innerHTML=schemHTML(which,which==="embedded");
+ var proceed=container.querySelector("[data-proceed]"); if(proceed)proceed.addEventListener("click",function(){showPhase("dashboard")});
+ // RAM
+ var ramEl=container.querySelector("[data-ram]"); var ram=Array.from({length:64},function(){return Math.floor(Math.random()*100)});
+ function renderRam(){ramEl.innerHTML="";ram.forEach(function(v,i){var b=document.createElement("button");b.style.cssText="width:10px;height:10px;min-height:10px;border:none;padding:0;background:rgba(0,255,102,"+(v/100)+")"+(v>80?";box-shadow:0 0 4px rgba(0,255,102,.4)":"");b.title="Sector 0x"+i.toString(16).toUpperCase();b.addEventListener("click",function(){ram[i]=100;[i-1,i+1,i-8,i+8].forEach(function(n){if(n>=0&&n<64)ram[n]=85});renderRam()});ramEl.appendChild(b)})}
+ renderRam(); setInterval(function(){ram=ram.map(function(v){if(Math.random()>0.85)return Math.floor(Math.random()*100);return Math.max(0,Math.min(100,v+(Math.random()>0.5?5:-5)))});renderRam()},120);
+ // freq
+ var freq=1,amp=30; var fl=container.querySelector("[data-freq-label]");
+ container.querySelectorAll("[data-freq]").forEach(function(btn){btn.addEventListener("click",function(){var d=btn.getAttribute("data-freq");if(d==="0"){freq=1;amp=30}else{freq=Math.max(0.5,Math.min(2.5,freq+ (d==="1"?0.25:-0.25)))}if(fl)fl.textContent=(59.97*freq).toFixed(2)+"Hz"})});
+ // keys
+ var keysEl=container.querySelector("[data-keys]"); var keyLabel=container.querySelector("[data-key-label]");
+ function renderKeys(){var ticks=Array.from({length:15},function(){return Math.random()>0.7});keysEl.innerHTML=ticks.map(function(v,i){return '<div style="height:12px;border-radius:2px;font-size:6px;display:flex;align-items:center;justify-content:center;'+(v?"background:#00D2FF;color:#0F0E13;font-weight:700":"background:#18181b;border:1px solid #27272a;color:#71717a")+'">key_'+i+'</div>'}).join("");var logs=["S3","ENTER","ESC","P8","CTRL","W1","CMD","DEL","ALT","CSC","GRID","NODE"];if(keyLabel)keyLabel.textContent="LAST: "+logs[Math.floor(Math.random()*logs.length)]}
+ renderKeys(); setInterval(renderKeys,800);
+ // beams
+ var beamsEl=container.querySelector("[data-beams]"); var beams=Array.from({length:6},function(_,i){return{x:30+i*28,speed:1.5+Math.random()*2.5,y:Math.random()*100}});
+ beamsEl.innerHTML='<div style="position:absolute;bottom:4px;right:8px;font-size:6px;color:#00FF66">SYNC_ESTABLISHED</div>';
+ setInterval(function(){beams=beams.map(function(b){var ny=b.y+b.speed;if(ny>110)ny=-10;return{x:b.x,speed:b.speed,y:ny}});beamsEl.querySelectorAll(".beam").forEach(function(e){e.remove()});beams.forEach(function(b){var d=document.createElement("div");d.className="beam";d.style.cssText="position:absolute;width:4px;border-radius:999px;background:linear-gradient(to top,#00FF66,transparent);height:25px;left:"+b.x+"px;top:"+b.y+"px";beamsEl.appendChild(d)})},30);
+ // usb
+ var usbEl=container.querySelector("[data-usb]"); var sparkCount=container.querySelector("[data-spark-count]"); var sparks=[];
+ usbEl.addEventListener("click",function(e){var r=usbEl.getBoundingClientRect();var cx=e.clientX-r.left,cy=e.clientY-r.top;for(var i=0;i<8;i++){var a=i*Math.PI/4+(Math.random()*0.2-0.1);var v=2+Math.random()*3;sparks.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1})} });
+ setInterval(function(){if(!sparks.length)return;sparks=sparks.map(function(s){return{x:s.x+s.vx,y:s.y+s.vy,vx:s.vx,vy:s.vy,life:s.life-0.05}}).filter(function(s){return s.life>0});usbEl.querySelectorAll(".spark").forEach(function(e){e.remove()});sparks.forEach(function(s){var d=document.createElement("div");d.className="spark";d.style.cssText="position:absolute;width:6px;height:6px;border-radius:50%;background:#00D2FF;left:"+s.x+"px;top:"+s.y+"px;opacity:"+s.life+";box-shadow:0 0 6px #00D2FF";usbEl.appendChild(d)});if(sparkCount)sparkCount.textContent=sparks.length},50);
+ // dirs
+ var dirsEl=container.querySelector("[data-dirs]"); var dirs=[],dc=0; setInterval(function(){dirs.push(DIR_NAMES[dc%DIR_NAMES.length]);dc++;if(dirs.length>5)dirs.shift();dirsEl.innerHTML=dirs.map(function(d){return '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">&gt; compile_link: <span style="color:#d4d4d8;font-weight:600">'+esc(d)+'</span></div>'}).join("")},600);
+ // canvases
+ initCanvases(container,function(){return{freq:freq,amp:amp}});
+}
+function initCanvases(root,getFA){
+ root.querySelectorAll("canvas").forEach(function(cv){
+  var kind=cv.getAttribute("data-canvas"); var ctx=cv.getContext("2d"); if(!ctx)return;
+  if(kind==="platter"){var a1=0,a2=0,tA=0.2,cA=0.2;(function render(){ctx.clearRect(0,0,cv.width,cv.height);var cx=cv.width/2,cy=cv.height/2,r1=38,r2=20;ctx.strokeStyle="#232129";ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,r1+8,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#00D2FF";ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,r1,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="rgba(0,210,255,.4)";for(var i=0;i<8;i++){var a=a1+i*Math.PI/4;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*(r1-6),cy+Math.sin(a)*(r1-6));ctx.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);ctx.stroke()}ctx.strokeStyle="#00FF66";ctx.beginPath();ctx.arc(cx,cy,r2,0,Math.PI*2);ctx.stroke();for(var j=0;j<4;j++){var b=-a2+j*Math.PI/2;ctx.beginPath();ctx.moveTo(cx+Math.cos(b)*(r2-4),cy+Math.sin(b)*(r2-4));ctx.lineTo(cx+Math.cos(b)*r2,cy+Math.sin(b)*r2);ctx.stroke()}if(Math.random()>0.95)tA=0.1+Math.random()*0.4;cA+=(tA-cA)*0.1;var ax=cx+Math.cos(cA-Math.PI)*(r1+20),ay=cy+Math.sin(cA-Math.PI)*(r1+20);ctx.strokeStyle="#FF4D4D";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(ax,ay);var bx=cx+Math.cos(cA-Math.PI/1.1)*r1,by=cy+Math.sin(cA-Math.PI/1.1)*r1;ctx.lineTo(bx,by);var tx=cx+Math.cos(cA*0.8)*(r2+4),ty=cy+Math.sin(cA*0.8)*(r2+4);ctx.lineTo(tx,ty);ctx.stroke();ctx.fillStyle="#FF4D4D";ctx.beginPath();ctx.arc(tx,ty,3,0,Math.PI*2);ctx.fill();a1+=0.04;a2+=0.02;requestAnimationFrame(render)})()}
+  if(kind==="stab"){var off=0;(function render(){var fa=getFA();ctx.clearRect(0,0,cv.width,cv.height);var w=cv.width,h=cv.height,mid=h/2;ctx.strokeStyle="#17161c";ctx.lineWidth=0.5;for(var x=0;x<w;x+=15){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(var y=0;y<h;y+=15){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}ctx.strokeStyle="#00D2FF";ctx.lineWidth=1.5;ctx.beginPath();for(var px=0;px<w;px++){var rad=(px/w)*Math.PI*4*fa.freq+off;var py=mid+Math.sin(rad)*fa.amp;px===0?ctx.moveTo(px,py):ctx.lineTo(px,py)}ctx.stroke();ctx.strokeStyle="rgba(0,255,102,.75)";ctx.beginPath();for(var qx=0;qx<w;qx++){var r2=(qx/w)*Math.PI*4*(fa.freq*1.2)-off*0.8;var qy=mid+Math.sin(r2)*(fa.amp*0.6);qx===0?ctx.moveTo(qx,qy):ctx.lineTo(qx,qy)}ctx.stroke();off+=0.05*fa.freq;requestAnimationFrame(render)})()}
+  if(kind==="bus"){var paths=[{points:[{x:10,y:15},{x:80,y:15},{x:120,y:55},{x:180,y:55}],particles:[0,0.4]},{points:[{x:20,y:80},{x:90,y:80},{x:130,y:40},{x:190,y:40}],particles:[0.2,0.7]},{points:[{x:50,y:10},{x:50,y:70},{x:90,y:110},{x:160,y:110}],particles:[0.5,0.9]}];(function render(){ctx.clearRect(0,0,cv.width,cv.height);paths.forEach(function(path){ctx.strokeStyle="#232129";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(path.points[0].x,path.points[0].y);for(var i=1;i<path.points.length;i++)ctx.lineTo(path.points[i].x,path.points[i].y);ctx.stroke();path.particles.forEach(function(pv,pi){var up=pv+0.007;if(up>1)up=0;path.particles[pi]=up;var fl=path.points.length-1;var sec=Math.floor(up*fl);var t=(up*fl)-sec;if(sec<fl){var s=path.points[sec],e=path.points[sec+1];ctx.fillStyle="#00FF66";ctx.beginPath();ctx.arc(s.x+(e.x-s.x)*t,s.y+(e.y-s.y)*t,2.5,0,Math.PI*2);ctx.fill()}})});requestAnimationFrame(render)})()}
+ });
+}
+// Node grid + telemetry + wallet blocks
+(function(){
+ var wb=document.getElementById("wallet-blocks"); wb.innerHTML=Array.from({length:10},function(_,i){var cls=i<3?"background:rgba(0,210,255,.2);border:1px solid rgba(0,210,255,.3)":i<7?"background:rgba(6,78,59,.2);border:1px solid #064e3b":"background:#09090b;border:1px solid #18181b";return '<div style="height:16px;flex:1;border-radius:4px;'+cls+'"></div>'}).join("");
+ var nodes=Array(16).fill(true); var grid=document.getElementById("node-grid");
+ function renderNodes(){grid.innerHTML="";nodes.forEach(function(on,idx){var b=document.createElement("button");b.className="btn";b.style.cssText="height:40px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;"+(on?"background:#100F13;border:1px solid rgba(0,255,102,.35);color:#00FF66":"background:#09090b;border:1px solid #450a0a;color:#FF4D4D");b.innerHTML='<span style="font-size:7.5px;color:#71717a">CH_'+idx+'</span><span style="font-size:8.5px;font-weight:700">'+(on?"ON":"OFF")+'</span>';b.addEventListener("click",function(){nodes[idx]=!nodes[idx];var oc=nodes.filter(Boolean).length;var alertEl=document.getElementById("nodes-metric-stream");if(oc===16)alertEl.textContent="GRID_CORES_MAX_CAPACITY";else if(oc<8)alertEl.textContent="WARNING: GRID_NODE_FRAGMENTATION";else alertEl.textContent="REROUTING_BUS_TO_NODE_0x"+idx.toString(16).toUpperCase();alertEl.style.color=oc===16?"#00FF66":oc<8?"#FF4D4D":"#00D2FF";document.getElementById("nodes-count").textContent=oc+" / 16 CONNECTED";telemetry.nodeStatus=oc===16?"ONLINE":oc<8?"SYNCING":"STANDBY";document.getElementById("telemetry-node-status").textContent=telemetry.nodeStatus;renderNodes()});grid.appendChild(b)});document.getElementById("nodes-count").textContent=nodes.filter(Boolean).length+" / 16 CONNECTED"}
+ renderNodes();
+ setInterval(function(){telemetry.cpuUsage=Math.floor(Math.random()*30)+40;telemetry.stabilizerFrequency=parseFloat((59.8+Math.random()*0.4).toFixed(3));telemetry.systemVoltage=parseFloat((1.15+Math.random()*0.1).toFixed(3));document.getElementById("telemetry-cpu-usage").textContent=telemetry.cpuUsage+"%";document.getElementById("telemetry-bus-voltage").textContent=telemetry.systemVoltage+" V";document.getElementById("telemetry-phase-freq").textContent=telemetry.stabilizerFrequency+" Hz"},2000);
+})();
+// Forum
+function renderArticles(){
+ var list=document.getElementById("forum-article-list");
+ if(!articles.length){list.innerHTML='<div style="text-align:center;padding:48px;border:1px dashed #27272a;border-radius:16px;color:#8E8A99;font-size:12px">⚠ NO DATA PACKETS DETECTED IN STORAGE CYCLES. PLEASE FORCE COMPILE LOGS ABOVE.</div>';return}
+ list.innerHTML="";
+ articles.forEach(function(a){
+  var isSys=a.isSystemReport; var card=document.createElement("div"); card.className="card"; card.style.cssText="overflow:hidden;border-color:"+(isSys?"rgba(6,78,59,.8)":"rgba(8,51,68,.8)");
+  var expanded=card.dataset.expanded==="1";
+  card.innerHTML='<div style="padding:16px 20px;border-bottom:1px solid rgba(24,24,27,.4);background:rgba(9,9,11,.4);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><span style="font-size:9px;font-weight:700;letter-spacing:.12em;padding:2px 8px;border-radius:4px;'+(isSys?"background:rgba(0,255,102,.1);color:#00FF66;border:1px solid rgba(0,255,102,.2)":"background:rgba(0,210,255,.1);color:#00D2FF;border:1px solid rgba(0,210,255,.2)")+'">'+(isSys?"[SYS_REPORT]":"[CORE_LOG]")+'</span><span style="font-size:10px;color:#71717a">TIMESTAMP: <span style="color:#d4d4d8">'+esc(a.timestamp)+'</span></span><span style="font-size:9.5px;color:#8E8A99">NODE_OP: <b style="color:#00D2FF">'+esc(a.author)+'</b></span></div>'
+  +'<div style="padding:16px 20px"><h4 style="font-size:13px;font-weight:900;color:#fafafa;text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px">'+esc(a.title)+'</h4><p style="color:#a1a1aa;font-size:12px;line-height:1.6;font-family:system-ui,sans-serif;margin:0 0 16px">'+esc(a.content)+'</p>'
+  +'<div style="display:flex;justify-content:space-between;border-top:1px solid rgba(24,24,27,.45);padding-top:16px;font-size:10px"><span style="display:flex;gap:16px"><button data-act="toggle" class="btn" style="background:none;border:none;color:#8E8A99;padding:4px">💬 REPLY PACKETS (<span data-cc>'+a.comments.length+'</span>)</button><button data-act="like" class="btn" style="background:none;border:none;color:#8E8A99;padding:4px">🔥 FREQUENCY RATING (<span data-lc>'+a.likesCount+'</span>)</button></span><button data-act="share" class="btn" style="background:none;border:none;color:#8E8A99;font-size:9px;letter-spacing:.12em;padding:4px">↗ DISPATCH REPLICA (<span data-sc>'+a.shareCount+'</span>)</button></div></div>'
+  +'<div data-drawer class="hidden" style="border-top:1px solid rgba(24,24,27,.6);background:rgba(9,9,11,.7);padding:16px 20px"></div>';
+  var drawer=card.querySelector("[data-drawer]");
+  function renderDrawer(){
+   drawer.innerHTML='<div style="font-size:9px;letter-spacing:.12em;color:#8E8A99;margin-bottom:12px">ACTIVE COMMENTS CORRESPONDENCE CHAIN ['+a.comments.length+' PLUGS]</div>'
+   +'<div style="display:flex;flex-direction:column;gap:12px;padding-left:8px;border-left:1px solid #18181b;margin-bottom:16px">'+a.comments.map(function(c){return '<div style="font-size:12px;display:flex;gap:10px;background:rgba(24,24,27,.2);padding:10px;border-radius:8px;border:1px solid rgba(24,24,27,.5)"><span style="color:#52525b">↳</span><div style="flex:1"><div style="display:flex;justify-content:space-between;flex-wrap:wrap"><b style="color:#00D2FF;font-size:10.5px">'+esc(c.author)+'</b><span style="font-size:9px;color:#8E8A99">'+esc(c.timestamp)+(c.rewardedCSC?' <span style="background:rgba(0,255,102,.15);color:#00FF66;border:1px solid rgba(0,255,102,.3);padding:1px 4px;border-radius:4px;font-size:8px;font-weight:700">✓ VERIFIED REWARD: +100 CSC</span>':"")+'</span></div><p style="color:#d4d4d8;font-family:system-ui,sans-serif;font-size:11.5px;line-height:1.5;margin:4px 0 0">'+esc(c.text)+'</p></div></div>'}).join("")+'</div>'
+   +'<form data-form style="background:rgba(9,9,11,.9);border-radius:12px;padding:12px;border:1px solid #27272a"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><span style="font-size:9.5px;font-weight:700;color:#a1a1aa">ADD SIGNAL CORRESPONDENCE PACKET</span><span data-wc style="font-size:9px;color:#a1a1aa">WORDS: 0 / 8 (Target 4-8 words for instant CSC)</span></div><div style="display:grid;grid-template-columns:1fr;gap:8px" class="form-grid"><input data-author placeholder="Operator Nickname..." maxlength="16"><input data-text placeholder="Write message... (e.g. \'Standard network sync initiated successfully\')" maxlength="80"></div><div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #18181b;font-size:8px;color:#8E8A99;margin-top:12px"><span>RULES: STRICTLY 4-8 WORDS | NICKNAME ALPHANUMERIC</span><button type="submit" class="btn" style="padding:6px 12px;text-transform:uppercase;letter-spacing:.12em;font-weight:900;font-size:9px;border-radius:6px;background:#27272a;color:#a1a1aa;border:none">TRANSMIT COMPILATION</button></div></form>';
+   var txt=drawer.querySelector("[data-text]"); var wcEl=drawer.querySelector("[data-wc]"); var auth=drawer.querySelector("[data-author]");
+   auth.addEventListener("input",function(){auth.value=auth.value.replace(/[^a-zA-Z0-9_\- ]/g,"")});
+   txt.addEventListener("input",function(){var w=wordCount(txt.value);wcEl.textContent="WORDS: "+w+" / 8 (Target 4-8 words for instant CSC)";wcEl.style.color=(w>=4&&w<=8)?"#00FF66":"#a1a1aa"});
+   drawer.querySelector("[data-form]").addEventListener("submit",function(e){e.preventDefault();var author=auth.value.trim()||"AnonymousOp";var raw=txt.value;var clean=raw.trim();if(!clean)return;var wc=wordCount(raw);var inBounds=wc>=4&&wc<=8;var rewarded=0;var msg="";if(inBounds){if(claimsRemaining>0){rewarded=100;balance+=100;claimsRemaining--;msg="SUCCESSFUL CLAIM! +100 CSC synced to your wallet. [Target word rule met: "+wc+" words]"}else{msg="CLAIM BUFFER EXCEEDED (0/8 remaining). Transmitted normal uncompensated packet inside database matrix."}}else{msg="Unverified comment packet broadcasted without claim metadata. Word count: "+wc+" (Target: 4-8 words for instant CSC rewards)."}a.comments.push({author:author,text:clean,timestamp:new Date().toISOString().replace("T"," ").substring(11,19)+" UTC",rewardedCSC:rewarded>0?rewarded:undefined,verifiedHash:inBounds&&rewarded>0?"TX_0x"+Math.floor(Math.random()*0xffffff).toString(16).toUpperCase():undefined});updateHeader();showToast(msg);renderDrawer();card.querySelector("[data-cc]").textContent=a.comments.length});
+  }
+  card.querySelector('[data-act="toggle"]').addEventListener("click",function(){var open=!drawer.classList.contains("hidden");if(open){drawer.classList.add("hidden")}else{drawer.classList.remove("hidden");renderDrawer()}});
+  card.querySelector('[data-act="like"]').addEventListener("click",function(){a.likesCount++;card.querySelector("[data-lc]").textContent=a.likesCount});
+  card.querySelector('[data-act="share"]').addEventListener("click",function(){a.shareCount++;card.querySelector("[data-sc]").textContent=a.shareCount;showToast("Transferred article packet metadata across grid lines! [SHARE_COUNT: "+a.shareCount+"]")});
+  list.appendChild(card);
+ });
+}
+articles=generateFourArticles(new Date()); renderArticles(); updateHeader();
+setInterval(function(){secondsLeft--;if(secondsLeft<=0){var batch=generateFourArticles(new Date());articles=batch.concat(articles);renderArticles();showToast("FORUM ENGINE COMPILED: Exactly 4 architectural insights broadcasted!");secondsLeft=60}document.getElementById("countdown-label").textContent=String(secondsLeft).padStart(2,"0")+"s";document.getElementById("cycles-label").textContent=secondsLeft+" SECONDS UNTIL SYNCHRONIZATION"},1000);
+document.getElementById("force-compile-logs-btn").addEventListener("click",function(){var batch=generateFourArticles(new Date());articles=batch.concat(articles);renderArticles();showToast("MANUAL COMPILER DETECTED: Exactly 4 architectural insights forced into grid!");secondsLeft=60});
+document.getElementById("reset-claims-button").addEventListener("click",function(){claimsRemaining=8;updateHeader()});
+document.getElementById("toggle-hardware-view-btn").addEventListener("click",function(){viewingSchematicsOnly=!viewingSchematicsOnly;document.getElementById("schematics-embedded-wrap").classList.toggle("hidden",!viewingSchematicsOnly);document.getElementById("forum-wrap").classList.toggle("hidden",viewingSchematicsOnly);this.textContent=viewingSchematicsOnly?"BACK TO MAIN FORUM":"DIAG DIAGNOSTICS GRIDS";if(viewingSchematicsOnly)initSchem("embedded")});
+document.getElementById("back-to-forum-internal").addEventListener("click",function(){viewingSchematicsOnly=false;document.getElementById("schematics-embedded-wrap").classList.add("hidden");document.getElementById("forum-wrap").classList.remove("hidden");document.getElementById("toggle-hardware-view-btn").textContent="DIAG DIAGNOSTICS GRIDS"});
+</script>
+</body>
+</html>
