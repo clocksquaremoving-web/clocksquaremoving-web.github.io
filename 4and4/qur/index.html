@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qur — The Quran Drawer · 4and4</title>
+<meta name="description" content="The Quran drawer from The First Room, Digital Prayer, and Quiet Five Minutes — all under one door at 4and4." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#f3e9d7; --muted:#c4b096; --gold:#d9a94f; --gold2:#f0c979;
+    --panel:rgba(38,26,44,.78); --panel2:rgba(24,16,34,.88); --line:rgba(217,169,79,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); font-family:"Cormorant Garamond",Georgia,serif;
+    background:
+      radial-gradient(1100px 520px at 50% -8%, rgba(240,150,80,.42), transparent 62%),
+      radial-gradient(900px 700px at 85% 30%, rgba(122,62,150,.38), transparent 65%),
+      linear-gradient(180deg,#241332 0%,#1b1030 34%,#120b22 70%,#0c0718 100%);
+    min-height:100vh;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:34px 18px 70px}
+  .kicker{font-family:system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;font-size:11px;color:var(--gold2);text-align:center}
+  h1{text-align:center;font-size:clamp(40px,8vw,64px);font-weight:500;margin:10px 0 4px}
+  h1 .ar{font-family:Amiri,serif;color:var(--gold2)}
+  .sub{text-align:center;color:var(--muted);font-size:19px;font-style:italic;margin:0 auto 26px;max-width:620px;line-height:1.45}
+  .doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:0 0 34px}
+  a.door{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;transition:border-color .2s,transform .2s}
+  a.door:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .door .icon{font-size:28px}
+  .door h3{margin:8px 0 6px;font-size:24px;font-weight:500}
+  .door p{margin:0;color:var(--muted);font-size:16.5px;line-height:1.45}
+  .door .go{display:inline-block;margin-top:12px;font-family:system-ui,sans-serif;font-size:13px;color:var(--gold2)}
+  section{margin:38px 0}
+  h2{font-size:32px;font-weight:500;margin:0 0 8px}
+  h2 .small{display:block;font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+  .lede{color:var(--muted);font-size:18.5px;line-height:1.55;max-width:700px}
+  /* ---------- the drawer ---------- */
+  .room{position:relative;border:1px solid var(--line);border-radius:22px;padding:34px 18px 26px;background:linear-gradient(180deg,rgba(64,36,78,.55),rgba(16,10,28,.9));overflow:hidden}
+  .room::before{content:"";position:absolute;inset:auto -20% -55% -20%;height:70%;background:radial-gradient(closest-side,rgba(240,160,80,.30),transparent);pointer-events:none}
+  .bubble{
+    position:relative;z-index:3;max-width:560px;margin:0 auto 22px;padding:16px 20px;text-align:center;
+    background:rgba(255,248,232,.94);color:#3a2a18;border-radius:999px;font-size:18px;line-height:1.45;font-style:italic;
+    box-shadow:0 10px 34px rgba(0,0,0,.45), inset 0 0 24px rgba(240,201,121,.55);
+    opacity:0;transform:translateY(8px) scale(.97);transition:opacity .7s,transform .7s;cursor:pointer;
+  }
+  .bubble.show{opacity:1;transform:none}
+  .bubble.faded{opacity:.38}
+  .bubble .ref{display:block;font-style:normal;font-family:system-ui,sans-serif;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#8a6a2f;margin-top:6px}
+  .nightstand{position:relative;z-index:2;width:min(430px,92%);margin:0 auto}
+  .stand-top{height:16px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#5a3d24,#3d2817);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  .stand-body{background:linear-gradient(180deg,#4a3018,#2e1d0f);border-radius:4px 4px 12px 12px;padding:14px 16px 20px;box-shadow:0 26px 50px rgba(0,0,0,.55)}
+  .drawer-slot{position:relative;border-radius:8px;background:#170d05;box-shadow:inset 0 10px 24px rgba(0,0,0,.9);overflow:hidden}
+  .drawer-inside{max-height:0;transition:max-height .9s ease;overflow:hidden;background:radial-gradient(120% 130% at 50% 0%,#ffe9b8 0%,#e8b96a 34%,#7a5222 78%,#3a260f 100%)}
+  .open .drawer-inside{max-height:210px}
+  .book{margin:26px auto 20px;width:150px;text-align:center;transform:translateY(16px) rotate(-2deg);transition:transform .9s ease}
+  .open .book{transform:none}
+  .book .cover{background:linear-gradient(150deg,#14532d,#0b3d20);border:2px solid #d9a94f;border-radius:6px 12px 12px 6px;padding:20px 10px 16px;box-shadow:0 14px 28px rgba(0,0,0,.55)}
+  .book .cover .ar{font-family:Amiri,serif;font-size:34px;color:#f0c979;line-height:1.2}
+  .book .cover .en{font-family:system-ui,sans-serif;font-size:10px;letter-spacing:.32em;color:#e8d9b0;margin-top:4px}
+  .drawer-front{
+    position:relative;width:100%;border:0;cursor:pointer;color:#f3e2bd;text-align:center;
+    background:linear-gradient(180deg,#6b4726,#4a2f17);padding:26px 16px 22px;border-radius:8px;
+    box-shadow:inset 0 1px 0 rgba(255,220,160,.35), inset 0 -14px 24px rgba(0,0,0,.45);
+    transition:transform .9s ease, box-shadow .9s ease;font-family:inherit;
+  }
+  .drawer-front::before,.drawer-front::after{
+    content:"";position:absolute;left:6%;right:6%;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,transparent,#ffd98a,transparent);
+    filter:blur(.4px);opacity:.95;box-shadow:0 0 14px 3px rgba(255,205,110,.75);
+  }
+  .drawer-front::before{top:-2px}
+  .drawer-front::after{bottom:-2px;opacity:.55}
+  .open .drawer-front{transform:translateY(14px) scale(.985);box-shadow:inset 0 1px 0 rgba(255,220,160,.35),0 18px 30px rgba(0,0,0,.6)}
+  .knob{width:54px;height:16px;margin:0 auto 10px;border-radius:999px;background:radial-gradient(ellipse at 50% 30%,#ffe6ae,#c9973f 65%,#8a6420);box-shadow:0 3px 8px rgba(0,0,0,.6),0 0 18px rgba(255,205,110,.55)}
+  .drawer-label{font-size:21px;font-style:italic}
+  .drawer-hint{display:block;font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#e6cf9e;margin-top:7px}
+  .legs{display:flex;justify-content:space-between;padding:0 26px}
+  .legs i{display:block;width:14px;height:34px;background:linear-gradient(180deg,#3d2817,#241608);border-radius:0 0 5px 5px}
+  .status{text-align:center;color:var(--muted);font-size:17.5px;font-style:italic;line-height:1.5;max-width:600px;margin:22px auto 0;min-height:26px}
+  .verse{max-width:680px;margin:20px auto 0;text-align:center;display:none}
+  .verse.show{display:block}
+  .verse .arabic{font-family:Amiri,serif;font-size:clamp(30px,6.4vw,44px);line-height:1.9;color:#fff3d6;direction:rtl}
+  .verse .meaning{font-size:20px;line-height:1.55;color:var(--ink);margin-top:10px}
+  .verse .vref{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);margin-top:12px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px;position:relative;z-index:2}
+  button.btn,a.btn{
+    font-family:system-ui,sans-serif;font-size:14px;cursor:pointer;text-decoration:none;
+    color:#2a1c08;background:linear-gradient(180deg,#f4d488,#d9a94f);border:1px solid #a97c2c;
+    border-radius:999px;padding:11px 18px;box-shadow:0 6px 18px rgba(0,0,0,.35)
+  }
+  button.btn.ghost{background:transparent;color:var(--gold2);border-color:var(--line);box-shadow:none}
+  button.btn[disabled]{opacity:.45;cursor:default}
+  .source{max-width:680px;margin:18px auto 0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:none}
+  .source.show{display:block}
+  .source h4{margin:0 0 8px;font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+  .source p{margin:5px 0;color:var(--muted);font-size:16.5px;line-height:1.5}
+  .source a{color:var(--gold2)}
+  .langs{display:none;max-width:760px;margin:20px auto 0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .langs.show{display:block}
+  .langs h4{margin:0 0 6px;font-size:23px;font-weight:500}
+  .langs p{color:var(--muted);font-size:16.5px;line-height:1.5;margin:0 0 14px}
+  .langgrid{display:flex;flex-wrap:wrap;gap:8px}
+  .langgrid button{font-family:system-ui,sans-serif;font-size:13px;background:rgba(217,169,79,.10);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+  .langgrid button:hover,.langgrid button.on{background:rgba(217,169,79,.32);border-color:var(--gold)}
+  /* field cards */
+  .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:20px}
+  .field{background:rgba(255,248,232,.96);color:#33260f;border-radius:16px;padding:20px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+  .field h3{margin:0 0 8px;font-size:23px;font-weight:600;line-height:1.2}
+  .field p{margin:0;font-size:17.5px;line-height:1.5;color:#4c3a1c}
+  .field .hear{display:inline-block;margin-top:14px;font-family:system-ui,sans-serif;font-size:13px;color:#8a6420;background:none;border:0;padding:0;cursor:pointer}
+  .field .hear:hover{text-decoration:underline}
+  /* cassette */
+  .cassette{background:linear-gradient(180deg,#2b2118,#17100a);border:1px solid #4a3823;border-radius:18px;padding:24px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  .cassette .label{background:#f7ecd2;color:#3a2a18;border-radius:12px;padding:18px 20px;font-size:19px;line-height:1.45}
+  .tape{margin-top:16px;background:#0d0a07;border-radius:12px;padding:20px 26px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+  .reel{width:52px;height:52px;border-radius:50%;flex:none;background:radial-gradient(circle,#d8c9a8 0 18%,#6b5a3d 19% 30%,#20180f 31%);position:relative}
+  .reel::before,.reel::after{content:"";position:absolute;inset:6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 40deg,#e8dcc0 40deg 70deg,transparent 70deg 160deg,#e8dcc0 160deg 190deg,transparent 190deg 280deg,#e8dcc0 280deg 310deg,transparent 310deg)}
+  .spinning .reel{animation:spin 1.6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .window{flex:1;height:34px;border-radius:999px;background:linear-gradient(180deg,#3a2c1a,#120d08);box-shadow:inset 0 0 0 2px #57432a}
+  .cassette .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+  .cassette .note{color:var(--muted);font-size:16px;line-height:1.5;margin-top:14px}
+  .rectime{font-family:system-ui,sans-serif;font-size:13px;color:var(--gold2)}
+  footer{margin-top:60px;text-align:center;color:var(--muted);font-size:16px;line-height:1.7}
+  footer a{color:var(--gold2)}
+  @media (max-width:560px){ .bubble{border-radius:26px} .tape{padding:16px} .reel{width:42px;height:42px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">4and4 · one house</div>
+  <h1>Qur <span class="ar">القرآن</span></h1>
+  <p class="sub">The Quran drawer from The First Room — and beside it, Digital Prayer and Quiet Five Minutes. Three doors, one quiet corner of the house.</p>
+
+  <nav class="doors" aria-label="The three doors">
+    <a class="door" href="#drawer">
+      <div class="icon">🗄️</div>
+      <h3>The Quran Drawer</h3>
+      <p>It rests in a glowing bedside drawer, light leaking from the seams. One precise tap opens the verses.</p>
+      <span class="go">Open the drawer ↓</span>
+    </a>
+    <a class="door" href="prayer/">
+      <div class="icon">🕌</div>
+      <h3>Digital Prayer</h3>
+      <p>Elissa performs the prayer in true 3D — movements, recitations, the silent words, the Golden Drop letters, the Kaaba circle.</p>
+      <span class="go">Enter →</span>
+    </a>
+    <a class="door" href="quiet/">
+      <div class="icon">🌅</div>
+      <h3>Quiet Five Minutes</h3>
+      <p>One tap, five quiet minutes: Al-Fatiha, Ayat al-Kursi, and the three protecting surahs, with a breathing guide.</p>
+      <span class="go">Begin →</span>
+    </a>
+  </nav>
+
+  <section id="drawer">
+    <h2><span class="small">① one tap · ② two taps</span>The drawer</h2>
+    <p class="lede">In the room, the book itself rests in the bedside drawer, light at its seams — not in the middle of the room. <strong>One precise tap</strong> opens the drawer and the verses begin. <strong>Two taps</strong> reveal the Quran in all languages. The goal of this drawer: to understand and summarize what the Creator wants to tell us — across every field of life.</p>
+
+    <div class="room" id="room">
+      <div class="bubble" id="bubble" title="Catch the bubble to hear the verse again">
+        <span id="bubbleText">A bubble forms with each verse's meaning — catch it to hear that verse; leave it and it fades, and the next forms.</span>
+        <span class="ref" id="bubbleRef">the drawer is closed</span>
+      </div>
+
+      <div class="nightstand" id="nightstand">
+        <div class="stand-top"></div>
+        <div class="stand-body">
+          <div class="drawer-slot">
+            <div class="drawer-inside">
+              <div class="book"><div class="cover"><div class="ar">القرآن</div><div class="en">QURAN</div></div></div>
+            </div>
+            <button class="drawer-front" id="drawerBtn" aria-label="Tap the drawer once to open the verses; tap twice for all languages">
+              <div class="knob"></div>
+              <span class="drawer-label" id="drawerLabel">the Quran rests here</span>
+              <span class="drawer-hint" id="drawerHint">tap the drawer · one precise tap</span>
+            </button>
+          </div>
+        </div>
+        <div class="legs"><i></i><i></i></div>
+      </div>
+
+      <p class="status" id="status">Verses play on their own once the drawer opens. Browsers ask for one first tap before any sound — that tap is the drawer opening.</p>
+
+      <div class="verse" id="verseBox">
+        <div class="arabic" id="arabic" lang="ar" dir="rtl"></div>
+        <div class="meaning" id="meaning"></div>
+        <div class="vref" id="vref"></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="pauseBtn" disabled>Pause — at the verse's end</button>
+        <button class="btn ghost" id="sourceBtn" disabled>Find the source</button>
+        <button class="btn ghost" id="langBtn">② Two taps — all languages</button>
+        <button class="btn ghost" id="restartBtn" disabled>Back to Al-Fatiha</button>
+      </div>
+
+      <div class="source" id="sourceBox">
+        <h4>Find the source</h4>
+        <p id="sourceText">Open the drawer and a verse will name itself here.</p>
+        <p>Recitation: Mishary Rashid Alafasy. Arabic text: Uthmani script. English meaning: Marmaduke Pickthall. Text and audio are served by the AlQuran Cloud / Islamic Network CDN; nothing is mixed over the recitation — no music, ever.</p>
+      </div>
+
+      <div class="langs" id="langBox">
+        <h4>The Quran in all languages — 48 tongues</h4>
+        <p>Al-Fatiha is baked into this page, so the drawer opens even with no connection. Later verses and other languages are fetched live; if a translation can't load, the drawer honestly keeps Pickthall's English and says so. Tap a language and the meaning under the Arabic changes.</p>
+        <div class="langgrid" id="langGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fields">
+    <h2><span class="small">what the Creator wants to tell us</span>Fourteen fields</h2>
+    <p class="lede">The drawer's summaries — one verse for each field of life, in plain words. Tap “hear it” and that verse plays in the drawer above.</p>
+    <div class="fields" id="fieldGrid"></div>
+  </section>
+
+  <section id="cassette">
+    <h2><span class="small">your voice in the room</span>The cassette</h2>
+    <div class="cassette" id="cassetteBox">
+      <div class="label">Record a verse in your own voice — a 30-second clip, and we buy it for 4.04.</div>
+      <div class="tape"><div class="reel"></div><div class="window"></div><div class="reel"></div></div>
+      <div class="row">
+        <button class="btn" id="recBtn">● Record my verse</button>
+        <span class="rectime" id="recTime"></span>
+        <button class="btn ghost" id="playRecBtn" disabled>▶ Hear my clip</button>
+        <a class="btn ghost" id="dlRecBtn" style="display:none" download="my-verse.webm">Download the clip</a>
+        <label class="btn ghost" for="mp3Input" style="cursor:pointer">♪ put your MP3 in the cassette</label>
+        <input type="file" id="mp3Input" accept="audio/*,.mp3" hidden>
+      </div>
+      <p class="note" id="cassetteNote">Your recording stays on your own device — this page has no server to send it to. Download the clip and send it to the bot at <a href="https://t.me/qrme_codes_bot" target="_blank" rel="noopener" style="color:var(--gold2)">@qrme_codes_bot</a> to claim the 4.04. An MP3 you put in the cassette plays here, in the room, and nowhere else.</p>
+    </div>
+  </section>
+
+  <footer>
+    The drawer, <a href="prayer/">Digital Prayer</a> and <a href="quiet/">Quiet Five Minutes</a> — under <a href="../">4and4</a>, one house.<br>
+    Recitation by Mishary Rashid Alafasy · Uthmani text · Pickthall meaning · via AlQuran Cloud.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var audio = new Audio();
+  audio.preload = "auto";
+
+  /* Al-Fatiha, baked in — the drawer opens offline. */
+  var FATIHA = [
+    {n:1, ref:"1:1", surah:"Al-Fatiha", ar:"بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ", en:"In the name of Allah, the Beneficent, the Merciful."},
+    {n:2, ref:"1:2", surah:"Al-Fatiha", ar:"ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ", en:"Praise be to Allah, Lord of the Worlds,"},
+    {n:3, ref:"1:3", surah:"Al-Fatiha", ar:"ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ", en:"The Beneficent, the Merciful."},
+    {n:4, ref:"1:4", surah:"Al-Fatiha", ar:"مَـٰلِكِ يَوْمِ ٱلدِّينِ", en:"Master of the Day of Judgment,"},
+    {n:5, ref:"1:5", surah:"Al-Fatiha", ar:"إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", en:"Thee (alone) we worship; Thee (alone) we ask for help."},
+    {n:6, ref:"1:6", surah:"Al-Fatiha", ar:"ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", en:"Show us the straight path,"},
+    {n:7, ref:"1:7", surah:"Al-Fatiha", ar:"صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", en:"The path of those whom Thou hast favoured; Not the (path) of those who earn Thine anger nor of those who go astray."}
+  ];
+
+  var LANGS = [
+    ["en","English"],["ar","العربية"],["fr","Français"],["es","Español"],["de","Deutsch"],["it","Italiano"],
+    ["pt","Português"],["nl","Nederlands"],["tr","Türkçe"],["ru","Русский"],["ur","اردو"],["hi","हिन्दी"],
+    ["bn","বাংলা"],["fa","فارسی"],["ps","پښتو"],["ku","کوردی"],["id","Bahasa Indonesia"],["ms","Bahasa Melayu"],
+    ["zh","中文"],["ja","日本語"],["ko","한국어"],["th","ไทย"],["vi","Tiếng Việt"],["sw","Kiswahili"],
+    ["ha","Hausa"],["yo","Yorùbá"],["am","አማርኛ"],["so","Soomaali"],["az","Azərbaycan"],["uz","O'zbek"],
+    ["kk","Қазақша"],["ky","Кыргызча"],["tg","Тоҷикӣ"],["tk","Türkmen"],["uk","Українська"],["pl","Polski"],
+    ["cs","Čeština"],["sk","Slovenčina"],["hu","Magyar"],["ro","Română"],["bg","Български"],["sr","Српски"],
+    ["hr","Hrvatski"],["bs","Bosanski"],["sq","Shqip"],["el","Ελληνικά"],["he","עברית"],["ta","தமிழ்"]
+  ]; /* 48 */
+
+  var FIELDS = [
+    {t:"Mercy to the worlds", ref:"21:107", p:"The Prophet ﷺ was sent as a mercy to all the worlds — mercy is the mission, not the exception."},
+    {t:"Forgiveness, never despair", ref:"39:53", p:"“Despair not of the mercy of Allah, who forgives all sins” — the door back is never locked from His side."},
+    {t:"No soul overburdened", ref:"2:286", p:"Allah does not task a soul beyond its scope — what you carry was measured for the shoulders carrying it."},
+    {t:"Money, kept clean", ref:"2:188", p:"Do not devour one another's wealth unjustly, and do not use it to bribe your way to a piece of someone else's."},
+    {t:"Contracts, written down", ref:"2:282", p:"The longest verse in the Quran is about a loan: write it, witness it, let the scribe be just — clarity is worship."},
+    {t:"Justice, even against yourself", ref:"4:135", p:"Stand firm for justice as witnesses for Allah, even if it is against yourselves, your parents, or your kin."},
+    {t:"Knowledge begins with Read", ref:"96:1", p:"The first word revealed was “Read” — in the name of your Lord who created. Learning is where it all starts."},
+    {t:"Patience and prayer", ref:"2:153", p:"Seek help through patience and prayer; Allah is with the patient. Two tools, given for every hard day."},
+    {t:"Gratitude grows the gift", ref:"14:7", p:"“If you are grateful, I will surely increase you.” Thanks is not the end of a blessing; it is how it multiplies."},
+    {t:"Parents, with gentleness", ref:"17:23", p:"Do not say even “uff” to them, and speak to them a noble word. Kindness at home comes before kindness outside."},
+    {t:"Speak kindly to people", ref:"2:83", p:"Worship Allah, do good to parents, kin, orphans and the needy — and speak kindly to people."},
+    {t:"Signs in creation", ref:"3:190", p:"In the creation of the heavens and the earth and the alternation of night and day are signs for people of understanding."},
+    {t:"Hearts find rest", ref:"13:28", p:"Verily, in the remembrance of Allah do hearts find rest. The quiet is not empty; it is where the heart settles."},
+    {t:"Make peace between brothers", ref:"49:10", p:"The believers are but brothers, so make peace between your brothers — and be mindful of Allah, that you may receive mercy."}
+  ];
+
+  var state = {
+    open:false, playing:false, pauseQueued:false, paused:false,
+    current:null, nextGlobal:1, lang:"en", langEdition:"en.pickthall",
+    editionCache:null, advanceTimer:null
+  };
+
+  function audioUrl(globalN){ return "https://cdn.islamic.network/quran/audio/128/ar.alafasy/" + globalN + ".mp3"; }
+  function setStatus(t){ $("status").textContent = t; }
+
+  function showVerse(v){
+    state.current = v;
+    $("verseBox").classList.add("show");
+    $("arabic").textContent = v.ar || "";
+    $("meaning").textContent = v.meaning || v.en || "";
+    $("vref").textContent = v.surah + " · " + v.ref;
+    var b = $("bubble");
+    $("bubbleText").textContent = v.meaning || v.en || "";
+    $("bubbleRef").textContent = v.surah + " " + v.ref + " · catch to hear it again";
+    b.classList.remove("faded"); b.classList.add("show");
+    var parts = v.ref.split(":");
+    $("sourceText").innerHTML =
+      "This verse: <strong>" + v.surah + " " + v.ref + "</strong> (verse " + v.n + " of 6236). " +
+      "Read it in context at <a href=\"https://quran.com/" + parts[0] + "/" + parts[1] + "\" target=\"_blank\" rel=\"noopener\">quran.com/" + parts[0] + "/" + parts[1] + "</a>.";
+    $("sourceBtn").disabled = false;
+    $("restartBtn").disabled = false;
+  }
+
+  function fetchVerse(refOrGlobal){
+    var editions = "quran-uthmani," + state.langEdition;
+    return fetch("https://api.alquran.cloud/v1/ayah/" + refOrGlobal + "/editions/" + editions)
+      .then(function(r){ if(!r.ok) throw new Error("fetch"); return r.json(); })
+      .then(function(j){
+        var ar = j.data[0], tr = j.data[1];
+        return { n: ar.number, ref: ar.surah.number + ":" + ar.numberInSurah,
+                 surah: ar.surah.englishName, ar: ar.text, meaning: tr ? tr.text : "" };
+      });
+  }
+
+  function playVerse(v){
+    showVerse(v);
+    state.paused = false; state.pauseQueued = false;
+    $("pauseBtn").textContent = "Pause — at the verse's end";
+    $("pauseBtn").disabled = false;
+    audio.src = audioUrl(v.n);
+    var p = audio.play();
+    if (p && p.catch) p.catch(function(){
+      setStatus("The recitation could not start — tap the drawer once more, or check the connection. The verse is written above either way.");
+    });
+    state.playing = true;
+    setStatus("Listening — " + v.surah + " " + v.ref + ". The next verse forms when this one ends.");
+  }
+
+  function playGlobal(n){
+    if (n >= 1 && n <= 7 && state.lang === "en"){
+      var v = FATIHA[n-1];
+      playVerse({n:v.n, ref:v.ref, surah:v.surah, ar:v.ar, meaning:v.en});
+      state.nextGlobal = n + 1;
+      return;
+    }
+    fetchVerse(n).then(function(v){
+      playVerse(v); state.nextGlobal = v.n + 1;
+    }).catch(function(){
+      /* honest fallback: audio by number, text unavailable */
+      var v = {n:n, ref:"verse " + n, surah:"The Quran", ar:"", meaning:"This verse's text could not be fetched just now — the recitation still plays. Al-Fatiha above the drawer is baked in and always opens."};
+      playVerse(v); state.nextGlobal = n + 1;
+    });
+  }
+
+  audio.addEventListener("ended", function(){
+    state.playing = false;
+    if (state.pauseQueued){
+      state.pauseQueued = false; state.paused = true;
+      $("pauseBtn").textContent = "Resume — next verse";
+      setStatus("Paused in the window between verses, as it should be. The verse finished whole. Resume when you're ready.");
+      return;
+    }
+    /* the window: a breath between clips, where pause lands at once */
+    setStatus("The verse ended. This breath between verses is the window — pause now and it holds at once.");
+    state.advanceTimer = setTimeout(function(){
+      if (state.paused) return;
+      if (state.nextGlobal > 6236){
+        setStatus("That was the last verse of the Quran — 6236. The drawer rests, full. Tap Al-Fatiha to begin again.");
+        $("pauseBtn").disabled = true;
+        return;
+      }
+      playGlobal(state.nextGlobal);
+    }, 1100);
+  });
+
+  $("pauseBtn").addEventListener("click", function(){
+    if (state.paused){
+      state.paused = false;
+      playGlobal(state.nextGlobal);
+      return;
+    }
+    if (state.playing){
+      state.pauseQueued = true;
+      $("pauseBtn").textContent = "Pausing when this verse ends…";
+      setStatus("Pause is queued — a verse is never cut in the middle. It will hold in the window after this clip ends.");
+    } else {
+      /* inside the window between clips */
+      state.paused = true;
+      if (state.advanceTimer) clearTimeout(state.advanceTimer);
+      $("pauseBtn").textContent = "Resume — next verse";
+      setStatus("Paused in the window between verses. Resume when you're ready.");
+    }
+  });
+
+  $("restartBtn").addEventListener("click", function(){ playGlobal(1); });
+  $("sourceBtn").addEventListener("click", function(){ $("sourceBox").classList.toggle("show"); });
+  $("langBtn").addEventListener("click", function(){ revealLanguages(); });
+
+  $("bubble").addEventListener("click", function(){
+    if (state.current) playVerse(state.current);
+  });
+  $("bubble").addEventListener("mouseleave", function(){
+    if (state.current) $("bubble").classList.add("faded");
+  });
+  $("bubble").addEventListener("mouseenter", function(){ $("bubble").classList.remove("faded"); });
+
+  /* one precise tap / two taps on the drawer itself */
+  var tapTimer = null;
+  $("drawerBtn").addEventListener("click", function(){
+    if (!state.open){
+      openDrawer();
+      /* a quick second tap right after opening still counts as two */
+      tapTimer = setTimeout(function(){ tapTimer = null; }, 450);
+      return;
+    }
+    if (tapTimer){
+      clearTimeout(tapTimer); tapTimer = null;
+      revealLanguages();
+    } else {
+      tapTimer = setTimeout(function(){ tapTimer = null; }, 450);
+    }
+  });
+  $("drawerBtn").addEventListener("dblclick", function(){ revealLanguages(); });
+
+  function openDrawer(){
+    state.open = true;
+    $("nightstand").classList.add("open");
+    $("room").classList.add("open");
+    $("drawerLabel").textContent = "the drawer is open";
+    $("drawerHint").textContent = "one tap opened it · two taps — all languages";
+    playGlobal(1);
+  }
+
+  function revealLanguages(){
+    if (!state.open) openDrawer();
+    $("langBox").classList.add("show");
+    $("langBox").scrollIntoView({behavior:"smooth", block:"nearest"});
+    setStatus("Two taps — the Quran in all languages. Choose a tongue and the meaning changes under the Arabic.");
+  }
+
+  /* language grid */
+  var grid = $("langGrid");
+  LANGS.forEach(function(pair){
+    var b = document.createElement("button");
+    b.textContent = pair[1];
+    if (pair[0] === "en") b.classList.add("on");
+    b.addEventListener("click", function(){
+      grid.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); });
+      b.classList.add("on");
+      chooseLanguage(pair[0], pair[1]);
+    });
+    grid.appendChild(b);
+  });
+
+  function chooseLanguage(code, name){
+    if (code === "en"){
+      state.lang = "en"; state.langEdition = "en.pickthall";
+      setStatus("English — Pickthall's meaning, as the drawer opened.");
+      if (state.current) refreshMeaning();
+      return;
+    }
+    if (code === "ar"){
+      state.lang = "ar"; state.langEdition = "quran-uthmani";
+      setStatus("العربية — the Uthmani text itself, recited and written.");
+      if (state.current) refreshMeaning();
+      return;
+    }
+    setStatus("Looking for a " + name + " translation…");
+    var apply = function(editions){
+      var found = null;
+      editions.forEach(function(e){
+        if (!found && e.language === code && e.format === "text" && e.type === "translation") found = e;
+      });
+      if (found){
+        state.lang = code; state.langEdition = found.identifier;
+        setStatus(name + " — " + found.englishName + ". The meaning under the Arabic is now in your language.");
+        if (state.current) refreshMeaning();
+      } else {
+        setStatus("No " + name + " translation is served by the source right now — honestly keeping Pickthall's English until one is.");
+      }
+    };
+    if (state.editionCache){ apply(state.editionCache); return; }
+    fetch("https://api.alquran.cloud/v1/edition?format=text&type=translation")
+      .then(function(r){ return r.json(); })
+      .then(function(j){ state.editionCache = j.data || []; apply(state.editionCache); })
+      .catch(function(){
+        setStatus("The language list could not be fetched just now — honestly keeping Pickthall's English. Al-Fatiha is baked in and always opens.");
+      });
+  }
+
+  function refreshMeaning(){
+    if (!state.current) return;
+    var ref = state.current.ref;
+    fetchVerse(ref).then(function(v){
+      var keepN = state.current.n;
+      showVerse(v); state.current.n = keepN;
+    }).catch(function(){
+      setStatus("That translation could not load for this verse — keeping the meaning already shown.");
+    });
+  }
+
+  /* fourteen fields */
+  var fg = $("fieldGrid");
+  FIELDS.forEach(function(f){
+    var card = document.createElement("article");
+    card.className = "field";
+    var h = document.createElement("h3"); h.textContent = f.t;
+    var p = document.createElement("p"); p.textContent = f.p;
+    var btn = document.createElement("button");
+    btn.className = "hear"; btn.textContent = f.ref + " · hear it ♪";
+    btn.addEventListener("click", function(){
+      if (!state.open){
+        state.open = true;
+        $("nightstand").classList.add("open");
+        $("drawerLabel").textContent = "the drawer is open";
+        $("drawerHint").textContent = "one tap opened it · two taps — all languages";
+      }
+      document.getElementById("drawer").scrollIntoView({behavior:"smooth"});
+      fetchVerse(f.ref).then(function(v){
+        playVerse(v); state.nextGlobal = v.n + 1;
+      }).catch(function(){
+        setStatus("That verse could not be fetched just now — the summary above still stands. Try again in a moment.");
+      });
+    });
+    card.appendChild(h); card.appendChild(p); card.appendChild(btn);
+    fg.appendChild(card);
+  });
+
+  /* ---------- cassette ---------- */
+  var recorder = null, chunks = [], recUrl = null, recTimer = null, recSecs = 0;
+  var clipAudio = new Audio();
+  $("recBtn").addEventListener("click", function(){
+    if (recorder && recorder.state === "recording"){ recorder.stop(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined"){
+      $("cassetteNote").textContent = "This browser can't record here — put your MP3 in the cassette instead, or record on your phone and send the clip to @qrme_codes_bot.";
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      chunks = []; recSecs = 0;
+      recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = function(e){ if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = function(){
+        stream.getTracks().forEach(function(t){ t.stop(); });
+        clearInterval(recTimer);
+        $("cassetteBox").classList.remove("spinning");
+        $("recBtn").textContent = "● Record my verse";
+        var blob = new Blob(chunks, {type: recorder.mimeType || "audio/webm"});
+        if (recUrl) URL.revokeObjectURL(recUrl);
+        recUrl = URL.createObjectURL(blob);
+        clipAudio.src = recUrl;
+        $("playRecBtn").disabled = false;
+        var dl = $("dlRecBtn");
+        dl.href = recUrl; dl.style.display = "inline-block";
+        $("recTime").textContent = "clip ready · " + recSecs + "s";
+      };
+      recorder.start();
+      $("cassetteBox").classList.add("spinning");
+      $("recBtn").textContent = "■ Stop";
+      $("recTime").textContent = "recording · 0s / 30s";
+      recTimer = setInterval(function(){
+        recSecs++;
+        $("recTime").textContent = "recording · " + recSecs + "s / 30s";
+        if (recSecs >= 30 && recorder.state === "recording") recorder.stop();
+      }, 1000);
+    }).catch(function(){
+      $("cassetteNote").textContent = "The microphone was not allowed — that's alright. Put your MP3 in the cassette instead, or record on your phone and send the clip to @qrme_codes_bot.";
+    });
+  });
+  $("playRecBtn").addEventListener("click", function(){
+    if (audio && !audio.paused && state.playing){
+      setStatus("Your clip waits for the verse window — nothing plays over the recitation. Pause at the verse's end, then hear your clip.");
+      return;
+    }
+    clipAudio.play();
+  });
+  $("mp3Input").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (audio && !audio.paused && state.playing){
+      setStatus("Your MP3 waits for the verse window — nothing plays over the recitation. Pause at the verse's end, then put it in.");
+      return;
+    }
+    if (recUrl) URL.revokeObjectURL(recUrl);
+    recUrl = URL.createObjectURL(file);
+    clipAudio.src = recUrl;
+    $("playRecBtn").disabled = false;
+    $("recTime").textContent = file.name;
+    clipAudio.play();
+  });
+})();
+</script>
+</body>
+</html>
