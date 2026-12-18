@@ -128,7 +128,24 @@
   .rectime{font-family:system-ui,sans-serif;font-size:13px;color:var(--gold2)}
   footer{margin-top:60px;text-align:center;color:var(--muted);font-size:16px;line-height:1.7}
   footer a{color:var(--gold2)}
-  @media (max-width:560px){ .bubble{border-radius:26px} .tape{padding:16px} .reel{width:42px;height:42px} }
+  /* ---------- golden butterfly ---------- */
+  .butterfly{position:absolute;z-index:6;width:64px;height:54px;left:8%;top:70px;cursor:pointer;background:none;border:0;padding:0;filter:drop-shadow(0 0 14px rgba(255,205,110,.85));transition:left 4.5s ease-in-out,top 4.5s ease-in-out,transform 4.5s ease-in-out}
+  .butterfly .wing{position:absolute;top:4px;width:30px;height:42px;background:radial-gradient(ellipse at 30% 30%,#fff3c4,#f0c979 45%,#b9822e 90%);border:1px solid rgba(255,230,160,.9)}
+  .butterfly .wing.l{left:0;border-radius:90% 12px 80% 14px;transform-origin:right center;animation:flapL .55s ease-in-out infinite alternate}
+  .butterfly .wing.r{right:0;border-radius:12px 90% 14px 80px;transform-origin:left center;animation:flapR .55s ease-in-out infinite alternate}
+  .butterfly .body{position:absolute;left:50%;top:8px;width:7px;height:40px;margin-left:-3.5px;border-radius:999px;background:linear-gradient(180deg,#8a6420,#4a3208)}
+  .butterfly .body::before{content:"";position:absolute;left:50%;top:-9px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#6b4d14}
+  @keyframes flapL{from{transform:rotateY(12deg) rotate(-8deg)}to{transform:rotateY(68deg) rotate(-20deg)}}
+  @keyframes flapR{from{transform:rotateY(-12deg) rotate(8deg)}to{transform:rotateY(-68deg) rotate(20deg)}}
+  .butterfly.caught{transition:left 1.2s ease,top 1.2s ease}
+  .butterfly.caught .wing{animation-duration:2.6s}
+  .bf-bubble{position:absolute;z-index:6;max-width:230px;padding:10px 14px;background:rgba(255,248,232,.96);color:#3a2a18;border-radius:20px;font-size:16.5px;font-style:italic;line-height:1.4;box-shadow:0 10px 28px rgba(0,0,0,.4);transition:left 4.5s ease-in-out,top 4.5s ease-in-out,opacity .6s;pointer-events:none}
+  .bf-bubble::after{content:"";position:absolute;left:26px;bottom:-7px;width:14px;height:14px;background:inherit;transform:rotate(45deg);border-radius:3px}
+  .bf-bubble.quiet{opacity:0}
+  .bf-cam{position:absolute;z-index:5;right:16px;top:16px;width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 24px rgba(240,201,121,.55);display:none;background:#000}
+  .bf-cam.on{display:block}
+  .bf-note{text-align:center;color:var(--muted);font-size:15.5px;font-style:italic;margin:14px auto 0;max-width:560px;line-height:1.5;position:relative;z-index:2}
+  @media (max-width:560px){ .bubble{border-radius:26px} .tape{padding:16px} .reel{width:42px;height:42px} .bf-bubble{max-width:180px;font-size:15px} }
 </style>
 </head>
 <body>
@@ -163,6 +180,11 @@
     <p class="lede">In the room, the book itself rests in the bedside drawer, light at its seams — not in the middle of the room. <strong>One precise tap</strong> opens the drawer and the verses begin. <strong>Two taps</strong> reveal the Quran in all languages. The goal of this drawer: to understand and summarize what the Creator wants to tell us — across every field of life.</p>
 
     <div class="room" id="room">
+      <video class="bf-cam" id="bfCam" autoplay muted playsinline aria-label="Your camera, shown only on your device"></video>
+      <div class="bf-bubble" id="bfBubble">Assalamu alaikum 🌿 tap me to catch me — I stay quiet.</div>
+      <button class="butterfly" id="butterfly" aria-label="Golden butterfly. Tap to catch it and it stays quiet; tap again to let it fly.">
+        <span class="wing l"></span><span class="wing r"></span><span class="body"></span>
+      </button>
       <div class="bubble" id="bubble" title="Catch the bubble to hear the verse again">
         <span id="bubbleText">A bubble forms with each verse's meaning — catch it to hear that verse; leave it and it fades, and the next forms.</span>
         <span class="ref" id="bubbleRef">the drawer is closed</span>
@@ -198,7 +220,9 @@
         <button class="btn ghost" id="sourceBtn" disabled>Find the source</button>
         <button class="btn ghost" id="langBtn">② Two taps — all languages</button>
         <button class="btn ghost" id="restartBtn" disabled>Back to Al-Fatiha</button>
+        <button class="btn ghost" id="bfMediaBtn">🦋 Butterfly — mic &amp; camera</button>
       </div>
+      <p class="bf-note" id="bfNote">The golden butterfly carries little conversation bubbles around the room. Tap it to catch it and it stays quiet; tap again to let it fly. Mic &amp; camera stay on your device only — nothing is recorded or sent anywhere.</p>
 
       <div class="source" id="sourceBox">
         <h4>Find the source</h4>
@@ -530,6 +554,98 @@
     card.appendChild(h); card.appendChild(p); card.appendChild(btn);
     fg.appendChild(card);
   });
+
+  /* ---------- golden butterfly ---------- */
+  (function(){
+    var bf = $("butterfly"), bb = $("bfBubble"), room = $("room");
+    var lines = [
+      "Assalamu alaikum 🌿 tap me to catch me — I stay quiet.",
+      "How is your heart today?",
+      "One verse can change a whole day.",
+      "Tap the drawer — one precise tap.",
+      "What are you carrying today? Leave it here a minute.",
+      "Breathe. The next verse is coming.",
+      "Two taps on the drawer — every language.",
+      "You are not alone in this room.",
+      "Catch a bubble, hear the verse again.",
+      "Gratitude grows the gift — 14:7."
+    ];
+    var i = 0, caught = false, stream = null, analyser = null, raf = null;
+    function fly(){
+      if (caught) return;
+      var w = room.clientWidth, h = Math.min(room.clientHeight, 520);
+      var x = 16 + Math.random() * Math.max(60, w - 150);
+      var y = 36 + Math.random() * Math.max(60, h - 190);
+      bf.style.left = x + "px"; bf.style.top = (y + 46) + "px";
+      bf.style.transform = "rotate(" + (Math.random() * 24 - 12) + "deg)";
+      bb.style.left = Math.min(x, Math.max(8, w - 250)) + "px";
+      bb.style.top = y + "px";
+    }
+    function say(){
+      if (caught) return;
+      bb.textContent = lines[i % lines.length]; i++;
+      bb.classList.remove("quiet");
+    }
+    fly(); say();
+    setInterval(function(){ fly(); }, 4600);
+    setInterval(function(){ say(); }, 9200);
+    bf.addEventListener("click", function(){
+      caught = !caught;
+      bf.classList.toggle("caught", caught);
+      if (caught){
+        bb.classList.add("quiet");
+        $("bfNote").textContent = "Caught 🦋 She rests, quiet. Tap her again whenever you want her flying and talking again.";
+      } else {
+        bb.classList.remove("quiet"); say(); fly();
+        $("bfNote").textContent = "She flies again, carrying her little bubbles. Tap her anytime to catch her — she always stays quiet when caught.";
+      }
+    });
+    function stopMedia(){
+      if (raf) cancelAnimationFrame(raf); raf = null;
+      if (stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+      var cam = $("bfCam"); cam.srcObject = null; cam.classList.remove("on");
+      $("bfMediaBtn").textContent = "🦋 Butterfly — mic & camera";
+    }
+    $("bfMediaBtn").addEventListener("click", function(){
+      if (stream){ stopMedia(); $("bfNote").textContent = "Mic and camera off. The butterfly is still here, quiet as you like."; return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+        $("bfNote").textContent = "This browser can't open mic & camera here — the butterfly still flies and talks.";
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}, audio:true}).then(function(s){
+        stream = s;
+        var cam = $("bfCam"); cam.srcObject = s; cam.classList.add("on");
+        $("bfMediaBtn").textContent = "🦋 Mic & camera on — tap to stop";
+        $("bfNote").textContent = "She sees you and hears the room — only on your device, nothing recorded or sent. Speak, and watch her wings answer your voice. Tap her to catch her quiet.";
+        try{
+          var ctx = new (window.AudioContext || window.webkitAudioContext)();
+          var src = ctx.createMediaStreamSource(s);
+          analyser = ctx.createAnalyser(); analyser.fftSize = 256;
+          src.connect(analyser);
+          var data = new Uint8Array(analyser.frequencyBinCount);
+          var wings = bf.querySelectorAll(".wing");
+          (function loop(){
+            if (!stream) return;
+            analyser.getByteFrequencyData(data);
+            var sum = 0; for (var k = 0; k < data.length; k++) sum += data[k];
+            var level = sum / data.length / 255;
+            var dur = Math.max(0.14, 0.85 - level * 1.4);
+            wings.forEach(function(w){ w.style.animationDuration = dur + "s"; });
+            raf = requestAnimationFrame(loop);
+          })();
+        }catch(e){ /* camera alone is fine */ }
+      }).catch(function(){
+        /* try camera only, then mic only — honestly */
+        navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}).then(function(s){
+          stream = s; var cam = $("bfCam"); cam.srcObject = s; cam.classList.add("on");
+          $("bfMediaBtn").textContent = "🦋 Camera on — tap to stop";
+          $("bfNote").textContent = "Camera on, mic not allowed — that's alright. She sees you, only on your device.";
+        }).catch(function(){
+          $("bfNote").textContent = "Mic & camera were not allowed — that's alright. The butterfly still flies; tap her to catch her quiet.";
+        });
+      });
+    });
+  })();
 
   /* ---------- cassette ---------- */
   var recorder = null, chunks = [], recUrl = null, recTimer = null, recSecs = 0;
